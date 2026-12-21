@@ -427,7 +427,7 @@ function draw(now) {
     const cnt = teams.map(() => 0);
     for (const p of players.values()) cnt[p.team]++;
     teams.forEach((tm, i) => {
-      const s = Math.min(lh * 0.9, W * 0.15), y = pad + (i + 1) * lh - lh * 0.12;
+      const s = Math.min(lh * 0.95, W * 0.2), y = pad + (i + 1) * lh - lh * 0.12;
       const prog = phase === 'lobby' ? 0 : tp[i] || 0;
       const vv = phase === 'race' ? tv[i] : avgV(i);
       const x = sx + s * 0.5 + prog * (fx - sx - s * 0.5) + (phase === 'lobby' ? Math.sin(t * 40) * vv * 3 : 0);
@@ -539,7 +539,7 @@ $('settings').addEventListener('close', () => {
   const m = document.querySelector('input[name=mode]:checked').value;
   S.theme = k; S.modeBy[k] = m;
   if (m === 'team') {
-    const names = [0, 1, 2, 3].map((i) => K.cleanName(($('team' + i) || {}).value || '').slice(0, 24)).filter(Boolean);
+    const names = [0, 1, 2, 3].map((i) => K.cleanText(($('team' + i) || {}).value, 24)).filter(Boolean);
     S.teamsBy[k] = names.length >= 2 ? names : null;
     if (!S.teamsBy[k]) delete S.teamsBy[k];
   }
