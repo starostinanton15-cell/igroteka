@@ -521,7 +521,7 @@ function drawTeamInputs() {
   const names = S.teamsBy[k] || t.teams.map((x) => x[0]);
   for (let i = 0; i < 4; i++) {
     const row = document.createElement('div'); row.className = 'tn';
-    const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = t.teams[i][1];
+    const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = (t.teams[i] || [0, t.cars[i]])[1];
     const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 24; inp.id = 'team' + i;
     inp.placeholder = i < 2 ? 'Команда ' + (i + 1) : 'Команда ' + (i + 1) + ' (необов\u2019язково)';
     inp.value = names[i] || '';
