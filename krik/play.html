@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1f1f21">
+<title>Гонки на крик</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Dela+Gothic+One&family=Golos+Text:wght@400;600;800&family=Rubik+Mono+One&family=Russo+One&family=Yeseva+One&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1f1f21;--ink:#f4f1ea;--acc:#ffd400;--sup:#ff3b30;--panel:#2c2c2f;--fontT:"Russo One",sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Golos Text",system-ui,sans-serif;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input{font:inherit;color:inherit}
+section{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+h1,h2{font:400 clamp(30px,9vw,44px)/1.05 var(--fontT);margin:0}
+p{margin:0}
+.muted{opacity:.75}
+input[type=text]{width:100%;font-size:22px;padding:16px 18px;border-radius:16px;border:3px solid var(--ink);background:transparent;outline:none}
+input[type=text]:focus{border-color:var(--acc)}
+.btn{display:block;width:100%;border:0;border-radius:18px;background:var(--acc);color:var(--bg);font:400 24px/1 var(--fontT);padding:22px;min-height:64px;cursor:pointer;text-align:center;text-decoration:none}
+.btn.alt{background:var(--panel);color:var(--ink)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn:disabled{opacity:.5}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.teams button{border:3px solid transparent;border-radius:16px;padding:16px 10px;font-weight:800;font-size:18px;min-height:64px;cursor:pointer;color:#1b1b1b}
+.teams button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--bg) inset}
+#carCv{width:100%;height:28vh;max-height:220px}
+.meter{height:18px;border-radius:9px;background:var(--panel);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .08s}
+.tag{align-self:flex-start;background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:600}
+#race{justify-content:space-between;text-align:center;overflow:hidden}
+#fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--acc);transition:height .08s linear}
+#race > *:not(#fill){position:relative}
+#shout{font:400 clamp(54px,19vw,120px)/.95 var(--fontT);margin:0;mix-blend-mode:difference;color:#fff}
+#db{font:400 clamp(64px,26vw,150px)/1 var(--fontT)}
+#db small{font-size:.3em}
+#rank{font-weight:800;font-size:22px}
+.prog{height:12px;border-radius:6px;background:rgba(0,0,0,.25);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ink)}
+#cdN{font:400 46vw/1 var(--fontT);text-align:center;color:var(--acc)}
+#place{font:400 clamp(90px,34vw,180px)/1 var(--fontT);color:var(--acc)}
+.card{background:var(--panel);border-radius:18px;padding:16px 18px;display:grid;gap:10px}
+.card small{opacity:.7}
+.card b{font-size:20px}
+.err{background:var(--sup);color:#fff;border-radius:14px;padding:12px 14px;font-weight:600}
+#netDot{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;width:10px;height:10px;border-radius:50%;background:#999;z-index:5}
+#netDot.on{background:#3ddc84}#netDot.re,#netDot.off,#netDot.err{background:#ff3b30}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<i id="netDot"></i>
+
+<section id="sCode" hidden>
+  <h1>Гонки на крик</h1>
+  <p>Введи код кімнати з великого екрана</p>
+  <input type="text" id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD">
+  <button class="btn" id="codeGo">Далі</button>
+</section>
+
+<section id="sLoad">
+  <h1>Під'єднуюсь…</h1>
+  <p class="muted" id="loadMsg">Зачекай секунду</p>
+</section>
+
+<section id="sName" hidden>
+  <h1 id="nameTitle">Як тебе звати?</h1>
+  <p class="err" id="kickMsg" hidden>Ведучий попросив обрати інше ім'я</p>
+  <form id="nameForm" style="display:grid;gap:14px">
+    <input type="text" id="name" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="Ім'я" required>
+    <div class="teams" id="teamPick" hidden></div>
+    <button class="btn" id="nameGo">Я в грі</button>
+  </form>
+</section>
+
+<section id="sMic" hidden>
+  <h2>Увімкни мікрофон</h2>
+  <p>Машинка їде від твого голосу: що голосніше кричиш, то швидше. Звук нікуди не записується, телефон лише міряє гучність.</p>
+  <p class="err" id="micErr" hidden></p>
+  <button class="btn" id="micGo">Увімкнути мікрофон</button>
+</section>
+
+<section id="sWait" hidden>
+  <span class="tag" id="meTag"></span>
+  <canvas id="carCv"></canvas>
+  <h2 id="waitTitle">Ти на старті!</h2>
+  <p>Дивись на великий екран. Перевір голос: крикни, і машинка загарчить.</p>
+  <div class="meter"><i id="wMeter"></i></div>
+  <div class="teams" id="teamSwitch" hidden></div>
+  <button class="btn alt" id="rename">Змінити ім'я</button>
+</section>
+
+<section id="sCount" hidden>
+  <p style="text-align:center;font-weight:800;font-size:22px">Готуйся кричати!</p>
+  <div id="cdN">3</div>
+</section>
+
+<section id="race" hidden>
+  <div id="fill"></div>
+  <p id="rank">Старт!</p>
+  <p id="shout">КРИЧИ!</p>
+  <div><div id="db">0<small> дБ</small></div><div class="prog"><i id="myProg"></i></div></div>
+</section>
+
+<section id="sEnd" hidden>
+  <p class="muted" id="endSub">Твоє місце</p>
+  <div id="place">–</div>
+  <h2 id="endTitle">Фініш!</h2>
+  <p id="endPeak"></p>
+  <div class="card" id="hostCard" hidden>
+    <small>Свято веде</small><b id="hostName"></b>
+    <a class="btn" id="hostLink" target="_blank" rel="noopener">Написати ведучому</a>
+  </div>
+  <p class="muted">Чекай на наступний заїзд, телефон не вимикай.</p>
+</section>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="core.js"></script>
+<script>
+{
+const $ = (i) => document.getElementById(i);
+const q = new URLSearchParams(location.search);
+let code = (q.get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+const bi = Math.max(0, Math.min(K.BROKERS.length - 1, parseInt(q.get('b'), 10) || 0));
+
+let me = null, net = null, st = null, screen = '', joined = false, myTeam = 0, lastRid = -1;
+let stream = null, ac = null, an = null, buf = null, lvl = 0, dbNow = 0, peak = 0, acc = 0, accN = 0;
+let rank = null, wake = null, cdTimer = 0;
+
+function show(id) {
+  if (screen === id) return;
+  screen = id;
+  for (const s of document.querySelectorAll('section')) s.hidden = s.id !== id;
+  if (id === 'race' || id === 'sWait' || id === 'sCount') lockWake(); 
+}
+async function lockWake() { try { if (!wake && navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) {} }
+
+/* ---------- Код кімнати ---------- */
+function boot() {
+  if (!/^[A-Z0-9]{4}$/.test(code)) { show('sCode'); return; }
+  me = K.store.get('krik_me_' + code, null) || { id: K.uid(8), name: K.store.get('krik_name', ''), tm: 0 };
+  myTeam = me.tm | 0;
+  $('name').value = me.name || '';
+  show('sLoad');
+  net = K.connect(bi, code, ['s', 'r'], onMsg, (s) => { $('netDot').className = s; if (s === 'on') sendJoin(); });
+  setTimeout(() => { if (!st) $('loadMsg').textContent = 'Довго немає зв\u2019язку. Перевір інтернет або попроси ведучого змінити сервер.'; }, 9000);
+}
+$('codeGo').addEventListener('click', () => {
+  code = $('codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length === 4) boot();
+});
+
+/* ---------- Повідомлення від екрана ---------- */
+function onMsg(sub, d) {
+  if (sub === 's') {
+    st = d;
+    const th = K.THEMES[d.th] || K.THEMES.classic;
+    K.applyTheme(th);
+    joined = !!(d.pl && d.pl[me.id]);
+    const wasKicked = Array.isArray(d.k) && d.k.includes(me.id);
+    $('kickMsg').hidden = !wasKicked;
+    if (wasKicked) { me.name = ''; joined = false; }
+    route();
+  } else if (sub === 'r' && Array.isArray(d.o)) {
+    const i = d.o.indexOf(me.id);
+    rank = i < 0 ? null : { i: i + 1, n: d.o.length, p: d.p[i] | 0, tp: d.tp };
+  }
+}
+function route() {
+  if (!st) return;
+  const ph = st.ph;
+  if (!me.name || (!joined && ph === 'lobby' && screen !== 'sMic' && !stream)) { if (!me.name) { pickTeams($('teamPick'), true); show('sName'); return; } }
+  if (!stream) { show('sMic'); return; }
+  if (!joined) { if (screen !== 'sName') sendJoin(); }
+  if (ph === 'lobby' || (!joined)) { waitScreen(); return; }
+  if (ph === 'count') {
+    if (screen !== 'sCount') { startCd(st.cd || 3); show('sCount'); }
+    return;
+  }
+  if (ph === 'race') { if (lastRid !== st.rid) { lastRid = st.rid; peak = 0; rank = null; } show('race'); return; }
+  if (ph === 'end') { endScreen(); return; }
+}
+function waitScreen() {
+  const th = K.THEMES[st.th] || K.THEMES.classic;
+  $('meTag').textContent = me.name + (st.m === 'team' ? ' · ' + (st.tm[myTeam] || '') : '');
+  $('waitTitle').textContent = joined ? 'Ти на старті!' : 'Під\u2019єдную до гонки…';
+  pickTeams($('teamSwitch'), false);
+  show('sWait');
+}
+function startCd(sec) {
+  clearInterval(cdTimer);
+  const end = performance.now() + sec * 1000;
+  const tick = () => {
+    const left = Math.ceil((end - performance.now()) / 1000);
+    $('cdN').textContent = Math.max(1, left);
+    if (left <= 0) clearInterval(cdTimer);
+  };
+  tick(); cdTimer = setInterval(tick, 100);
+  try { navigator.vibrate && navigator.vibrate([80, 920, 80, 920, 80, 920, 300]); } catch (e) {}
+}
+function endScreen() {
+  const r = st.res && st.res[me.id];
+  if (st.m === 'team') {
+    const won = r && r[0] === 1;
+    $('endSub').textContent = 'Перемогла команда';
+    $('place').textContent = '';
+    $('endTitle').textContent = st.tm[st.tw] || '';
+    $('endTitle').style.color = (K.THEMES[st.th] || K.THEMES.classic).teams[st.tw]?.[1] || '';
+    $('endPeak').textContent = (won ? 'Це твоя команда! ' : 'Наступного разу перекричите! ') + (peak ? 'Твій пік: ' + peak + ' дБ' : '');
+  } else {
+    $('endSub').textContent = 'Твоє місце';
+    $('place').textContent = r ? r[0] : '–';
+    $('endTitle').textContent = r && r[0] === 1 ? 'Ти найгучніший!' : r && r[0] <= 3 ? 'Ти на подіумі!' : 'Фініш!';
+    $('endTitle').style.color = '';
+    $('endPeak').textContent = peak ? 'Твій пік: ' + peak + ' дБ' : '';
+  }
+  const h = st.h || {};
+  let link = null;
+  try { const u = new URL(h.l); if (u.protocol === 'https:' || u.protocol === 'http:') link = u.href; } catch (e) {}
+  $('hostCard').hidden = !(h.n || link);
+  $('hostName').textContent = h.n || 'Ведучий';
+  $('hostLink').hidden = !link;
+  if (link) $('hostLink').href = link;
+  show('sEnd');
+}
+
+/* ---------- Ім'я та команда ---------- */
+function pickTeams(box, inForm) {
+  box.textContent = '';
+  const isTeam = st && st.m === 'team';
+  box.hidden = !isTeam;
+  if (!isTeam) return;
+  const th = K.THEMES[st.th] || K.THEMES.classic;
+  if (myTeam >= st.tm.length) myTeam = 0;
+  st.tm.forEach((n, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = n;
+    b.style.background = th.teams[i] ? th.teams[i][1] : th.cars[i];
+    b.setAttribute('aria-pressed', String(i === myTeam));
+    b.addEventListener('click', () => {
+      myTeam = i; me.tm = i; saveMe();
+      for (const x of box.children) x.setAttribute('aria-pressed', String(x === b));
+      if (!inForm) { sendJoin(); waitScreen(); }
+    });
+    box.appendChild(b);
+  });
+}
+function saveMe() { K.store.set('krik_me_' + code, me); K.store.set('krik_name', me.name); }
+$('nameForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const n = K.cleanName($('name').value);
+  if (!n) return;
+  me.name = n; saveMe();
+  $('kickMsg').hidden = true;
+  sendJoin();
+  $('name').blur();
+  route();
+});
+$('rename').addEventListener('click', () => { me.name = ''; pickTeams($('teamPick'), true); show('sName'); });
+function sendJoin() { if (net && me && me.name) net.pub('in', { t: 'j', i: me.id, n: me.name, tm: myTeam }); }
+setInterval(() => { if (st && me.name && !joined) sendJoin(); }, 2000);
+
+/* ---------- Мікрофон ---------- */
+$('micGo').addEventListener('click', async () => {
+  $('micErr').hidden = true;
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nomedia');
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    await ac.resume();
+    const src = ac.createMediaStreamSource(stream);
+    an = ac.createAnalyser(); an.fftSize = 1024; src.connect(an);
+    buf = new Float32Array(an.fftSize);
+    stream.getAudioTracks()[0].addEventListener('ended', () => { stream = null; route(); });
+    route();
+  } catch (err) {
+    stream = null;
+    const e = $('micErr'); e.hidden = false;
+    e.textContent = err && err.name === 'NotAllowedError'
+      ? 'Доступ до мікрофона заборонено. Натисни «аА» або значок замка біля адреси, дозволь мікрофон і онови сторінку.'
+      : 'Не вдалося ввімкнути мікрофон. Відкрий посилання в Safari або Chrome, не всередині Instagram чи Telegram.';
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (ac && ac.state !== 'running') ac.resume().catch(() => {});
+    if (stream && stream.getAudioTracks()[0].readyState === 'ended') { stream = null; route(); }
+    if (screen === 'race' || screen === 'sWait') lockWake();
+  }
+});
+
+// Рівень: дБ від повної шкали → 0..1. -50 дБFS тиша, -8 дБFS — крик у телефон.
+function measure() {
+  if (!an) return;
+  an.getFloatTimeDomainData(buf);
+  let s = 0;
+  for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+  const db = 20 * Math.log10(Math.sqrt(s / buf.length) + 1e-9);
+  const target = Math.max(0, Math.min(1, (db + 50) / 42));
+  lvl += (target - lvl) * (target > lvl ? 0.5 : 0.12);
+  dbNow = Math.round(Math.max(30, Math.min(120, db + 100)));
+  acc += lvl; accN++;
+}
+let lastSend = 0, lastSentV = -1;
+function loop(now) {
+  measure();
+  const racing = screen === 'race';
+  if (racing && dbNow > peak && lvl > 0.05) peak = dbNow;
+  const every = racing ? 200 : 700;
+  if (net && joined && accN && now - lastSend > every) {
+    const v = Math.round((acc / accN) * 100) / 100;
+    if (racing || Math.abs(v - lastSentV) > 0.04 || now - lastSend > 2500) {
+      net.pub('in', { t: 'l', i: me.id, v, d: racing ? peak : 0 });
+      lastSentV = v; lastSend = now; acc = 0; accN = 0;
+    }
+  }
+  if (screen === 'race') {
+    $('fill').style.height = Math.round(lvl * 100) + '%';
+    $('db').firstChild.nodeValue = String(dbNow);
+    if (rank) {
+      $('rank').textContent = st.m === 'team' ? 'Команда ' + (st.tm[myTeam] || '') + ': ' + ((rank.tp && rank.tp[myTeam]) | 0) + '%' : 'Ти #' + rank.i + ' з ' + rank.n;
+      $('myProg').style.width = (st.m === 'team' ? (rank.tp && rank.tp[myTeam]) | 0 : rank.p) + '%';
+    }
+    $('shout').textContent = (K.THEMES[st.th] || K.THEMES.classic).cta;
+  } else if (screen === 'sWait') {
+    $('wMeter').style.width = Math.round(lvl * 100) + '%';
+    drawMyCar(now / 1000);
+  }
+  requestAnimationFrame(loop);
+}
+const ccv = $('carCv'), cc = ccv.getContext('2d');
+let spin = 0;
+function drawMyCar(t) {
+  const r = ccv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  if (ccv.width !== Math.round(r.width * dpr)) { ccv.width = Math.round(r.width * dpr); ccv.height = Math.round(r.height * dpr); }
+  cc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cc.clearRect(0, 0, r.width, r.height);
+  const th = K.THEMES[st.th] || K.THEMES.classic;
+  const pl = st.pl && st.pl[me.id];
+  const col = st.m === 'team' ? (th.teams[myTeam] || th.teams[0])[1] : th.cars[pl ? pl[0] : 0];
+  spin += 0.02 + lvl * 0.5;
+  const s = Math.min(r.width * 0.55, r.height * 1.1);
+  K.drawCar(th.car, cc, r.width * 0.55 + Math.sin(t * 40) * lvl * 4, r.height * 0.95, s, col, t, lvl, spin);
+}
+requestAnimationFrame(loop);
+boot();
+}
+</script>
+</body>
+</html>
