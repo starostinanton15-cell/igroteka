@@ -33,14 +33,15 @@ input[type=text]:focus{border-color:var(--acc)}
 .meter{height:18px;border-radius:9px;background:var(--panel);overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .08s}
 .tag{align-self:flex-start;background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:600}
-#race{justify-content:space-between;text-align:center;overflow:hidden}
-#fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--acc);transition:height .08s linear}
-#race > *:not(#fill){position:relative}
-#shout{font:400 clamp(54px,19vw,120px)/.95 var(--fontT);margin:0;mix-blend-mode:difference;color:#fff}
+#race{justify-content:flex-start;text-align:center;overflow:hidden}
+#race > div:last-child{margin-top:auto}
+#raceCv{position:absolute;inset:0;width:100%;height:100%}
+#race > *:not(#raceCv){position:relative}
+#shout{font:400 clamp(44px,15vw,100px)/.95 var(--fontT);margin:0;color:var(--acc)}
 #db{font:400 clamp(64px,26vw,150px)/1 var(--fontT)}
 #db small{font-size:.3em}
 #rank{font-weight:800;font-size:22px}
-.prog{height:12px;border-radius:6px;background:rgba(0,0,0,.25);overflow:hidden}
+.prog{height:10px;background:color-mix(in srgb,var(--ink) 20%,transparent);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--ink)}
 #cdN{font:400 46vw/1 var(--fontT);text-align:center;color:var(--acc)}
 #place{font:400 clamp(90px,34vw,180px)/1 var(--fontT);color:var(--acc)}
@@ -101,7 +102,7 @@ input[type=text]:focus{border-color:var(--acc)}
 </section>
 
 <section id="race" hidden>
-  <div id="fill"></div>
+  <canvas id="raceCv"></canvas>
   <p id="rank">Старт!</p>
   <p id="shout">КРИЧИ!</p>
   <div><div id="db">0<small> дБ</small></div><div class="prog"><i id="myProg"></i></div></div>
@@ -120,7 +121,8 @@ input[type=text]:focus{border-color:var(--acc)}
 </section>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="core.js?v=3"></script>
+<script src="core.js?v=4"></script>
+<script src="render.js?v=4"></script>
 <script>
 {
 const $ = (i) => document.getElementById(i);
@@ -320,7 +322,7 @@ function loop(now) {
     }
   }
   if (screen === 'race') {
-    $('fill').style.height = Math.round(lvl * 100) + '%';
+    drawRace(now / 1000);
     $('db').firstChild.nodeValue = String(dbNow);
     if (rank) {
       $('rank').textContent = st.m === 'team' ? 'Команда ' + (st.tm[myTeam] || '') + ': ' + ((rank.tp && rank.tp[myTeam]) | 0) + '%' : 'Ти #' + rank.i + ' з ' + rank.n;
@@ -346,6 +348,23 @@ function drawMyCar(t) {
   spin += 0.02 + lvl * 0.5;
   const s = Math.min(r.width * 0.55, r.height * 1.1);
   K.drawCar(th.car, cc, r.width * 0.55 + Math.sin(t * 40) * lvl * 4, r.height * 0.95, s, col, t, lvl, spin);
+}
+// Предмет свята на телефоні реагує на крик: ракета злітає, свічка палає, кулька надувається, келих наповнюється, гірлянда загоряється
+const rcv = $('raceCv'), rc = rcv.getContext('2d');
+function drawRace(t) {
+  const r = rcv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), w = r.width, h = r.height;
+  if (rcv.width !== Math.round(w * dpr)) { rcv.width = Math.round(w * dpr); rcv.height = Math.round(h * dpr); }
+  rc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  rc.clearRect(0, 0, w, h);
+  const th = K.THEMES[st.th] || K.THEMES.classic;
+  const pl = st.pl && st.pl[me.id];
+  const col = st.m === 'team' ? (th.teams[myTeam] || [0, th.cars[myTeam]])[1] : th.cars[pl ? pl[0] : 0];
+  const O = K.obj, x = w / 2, base = h * 0.72, m = Math.min(w, h);
+  if (st.th === 'birthday') O.candle(rc, x, base, m * 0.14, h * 0.28, col, lvl, t);
+  else if (st.th === 'gender') O.balloon(rc, x, base, m * (0.12 + lvl * 0.16), h * 0.32, col, lvl, t, h * 0.78);
+  else if (st.th === 'wedding') O.flute(rc, x, base, m * 0.3, h * 0.42, Math.max(0.03, lvl), lvl, t, lvl > 0.9);
+  else if (st.th === 'newyear') O.garland(rc, x, base, h * 0.4, m * 0.16, lvl, lvl, t, col, lvl > 0.95);
+  else O.rocket(rc, x, base - lvl * h * 0.18, m * 0.2, col, lvl, t);
 }
 requestAnimationFrame(loop);
 boot();

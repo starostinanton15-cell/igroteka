@@ -9,125 +9,137 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Dela+Gothic+One&family=Golos+Text:wght@400;600;800&family=Rubik+Mono+One&family=Russo+One&family=Yeseva+One&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#1f1f21;--ink:#f4f1ea;--acc:#ffd400;--sup:#ff3b30;--panel:#2c2c2f;--fontT:"Russo One",sans-serif}
+:root{--bg:#1f1f21;--ink:#f4f1ea;--acc:#ffd400;--sup:#ff3b30;--panel:#2c2c2f;--fontT:"Russo One",sans-serif;--title:#fff}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Golos Text",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 "Golos Text",system-ui,sans-serif;overflow:hidden}
 button,select,input{font:inherit;color:inherit}
-header{display:flex;align-items:center;gap:24px;padding:14px 28px}
-h1{font:400 clamp(26px,3.4vw,52px)/1.05 var(--fontT);margin:0;flex:1}
-#meta{display:flex;align-items:center;gap:12px;font-weight:600}
-#code{font:400 clamp(26px,3vw,44px)/1 var(--fontT);background:var(--acc);color:var(--bg);padding:8px 14px;border-radius:10px;letter-spacing:.06em}
-#net{width:12px;height:12px;border-radius:50%;background:#999}
-#net.on{background:#3ddc84}#net.re,#net.off,#net.err{background:#ff3b30}
-main{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:0;min-height:0}
-body.race main,body.count main,body.end main{grid-template-columns:minmax(0,1fr)}
-body.race #join,body.count #join,body.end #join{display:none}
-#join{background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 24px;text-align:center;overflow:hidden}
-.qr{background:#fff;border-radius:18px;padding:14px;line-height:0}
-.qr svg{display:block;width:100%;height:100%}
-#qr{width:min(100%,42vh)}
-#join .big{font:400 clamp(22px,2.2vw,34px)/1.1 var(--fontT);margin:6px 0 0}
-#join p{margin:0}
-#url{font-size:14px;opacity:.75;word-break:break-all}
-#host{display:flex;gap:14px;align-items:center;margin-top:10px;background:var(--bg);border-radius:14px;padding:10px 14px;text-align:left}
-#host[hidden]{display:none}
-#hqr{width:84px;padding:6px;border-radius:10px}
-#host small{display:block;opacity:.7;font-size:14px}
-#host b{font-size:20px}
-#trackWrap{position:relative;min-height:0}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#over{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
-#cd{font:400 min(40vh,40vw)/1 var(--fontT);color:var(--acc);text-shadow:0 8px 0 rgba(0,0,0,.25)}
-#loud{position:absolute;right:16px;top:12px;background:color-mix(in srgb,var(--panel) 90%,transparent);border-radius:14px;padding:10px 16px;min-width:220px;font-size:16px}
-#loud[hidden]{display:none}
-#loud h3{margin:0 0 4px;font:400 16px var(--fontT);color:var(--acc)}
-#loud ol{margin:0;padding-left:22px}
-#podium{pointer-events:auto;background:var(--panel);border-radius:24px;padding:28px 36px;width:min(92%,1000px);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-#podium[hidden]{display:none}
-#podium h2{font:400 clamp(28px,3.6vw,56px)/1.05 var(--fontT);margin:0 0 18px;color:var(--acc)}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:14px}
-.step{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px}
-.step .n{font:400 clamp(20px,2.2vw,34px)/1.1 var(--fontT);overflow-wrap:anywhere}
-.step .d{opacity:.8}
-.step .col{width:100%;border-radius:14px 14px 0 0;background:var(--acc);color:var(--bg);font:400 clamp(30px,4vw,64px)/1 var(--fontT);display:grid;place-items:center}
-.step:nth-child(1) .col{height:22vh;background:var(--sup);color:#fff}
-.step:nth-child(2) .col{height:30vh}
-.step:nth-child(3) .col{height:15vh;background:var(--ink);color:var(--bg)}
-#rest{margin:14px 0 0;font-size:16px;opacity:.85}
-#teamWin{font:400 clamp(40px,7vw,110px)/1 var(--fontT);margin:10px 0}
-footer{display:flex;align-items:center;gap:10px;padding:10px 20px;flex-wrap:wrap}
-#count{flex:1;font-weight:600}
-footer button,.btn{background:var(--panel);border:0;border-radius:12px;padding:12px 18px;min-height:48px;cursor:pointer;font-weight:600}
-footer button:focus-visible,dialog :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#start,#again{background:var(--acc);color:var(--bg);font:400 22px var(--fontT);padding:12px 30px}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#evt{position:fixed;left:3vw;top:3vh;margin:0;font:400 clamp(26px,4.2vw,72px)/1 var(--fontT);color:var(--title);max-width:62vw;pointer-events:none}
+body:not(.lobby) #evt{max-width:94vw}
 [hidden]{display:none!important}
-dialog{background:var(--panel);color:var(--ink);border:0;border-radius:20px;padding:24px;width:min(760px,94vw);max-height:90vh}
+
+/* Квиток-запрошення з QR: у кожного свята своя форма */
+#ticket{position:fixed;right:3vw;top:50%;transform:translateY(-50%) rotate(var(--rot,0deg));width:min(30vw,52vh);display:flex;flex-direction:column;align-items:center;gap:1.2vh;padding:3vh 2vw;text-align:center;color:var(--tkInk);background:var(--tkBg)}
+body:not(.lobby) #ticket{display:none}
+#ticket .qr{width:100%;aspect-ratio:1;background:#fff;padding:5%;line-height:0}
+#ticket .qr svg{width:100%;height:100%}
+#ticket .go{font:400 clamp(18px,2vw,34px)/1.05 var(--fontT);margin:0}
+#ticket .sub{margin:0;font-size:clamp(13px,1.1vw,18px)}
+#ticket .code{font:400 clamp(20px,2.4vw,40px)/1 var(--fontT);letter-spacing:.12em}
+#host{display:flex;gap:12px;align-items:center;text-align:left;margin-top:.6vh}
+#hqr{width:clamp(56px,5.5vw,96px);background:#fff;padding:5px;line-height:0}
+#hqr svg{width:100%;height:100%}
+#host small{display:block;opacity:.75;font-size:13px}
+#host b{font-size:clamp(14px,1.3vw,22px)}
+.t-classic{--tkBg:#f4f1ea;--tkInk:#121217;--rot:-2deg;border:10px solid #121217;border-radius:6px}
+.t-classic .code{color:#ff3b30}
+.t-birthday{--tkBg:#ffd23f;--tkInk:#3a1d17;--rot:3deg;
+  -webkit-mask:radial-gradient(14px at 50% 0,#0000 98%,#000) 50% 0/36px 51% repeat-x,radial-gradient(14px at 50% 100%,#0000 98%,#000) 50% 100%/36px 51% repeat-x;
+          mask:radial-gradient(14px at 50% 0,#0000 98%,#000) 50% 0/36px 51% repeat-x,radial-gradient(14px at 50% 100%,#0000 98%,#000) 50% 100%/36px 51% repeat-x;padding-block:5vh}
+.t-gender{--tkBg:#fff;--tkInk:#2b2340;border-radius:46% 54% 42% 58% / 22% 26% 20% 24%;padding:5vh 3vw}
+.t-gender .code{background:linear-gradient(90deg,#6fb6ff 50%,#ff7fb0 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.t-wedding{--tkBg:#fbf3e6;--tkInk:#5a0f2a;border-radius:50% 50% 6px 6px / 22% 22% 6px 6px;outline:2px solid #ecd5a3;outline-offset:-12px;padding-top:7vh}
+.t-newyear{--tkBg:#e8282e;--tkInk:#fff8e6;--rot:-4deg;border-radius:10px 10px 22px 22px}
+.t-newyear::before{content:"";position:absolute;left:50%;top:-40vh;width:2px;height:40vh;background:#ffcc4d}
+.t-newyear .qr{border:6px solid #ffcc4d}
+.t-newyear .code{color:#ffcc4d}
+
+#cd{position:fixed;inset:0;display:grid;place-items:center;font:400 min(46vh,46vw)/1 var(--fontT);color:var(--acc);pointer-events:none;text-shadow:0 .04em 0 rgba(0,0,0,.25)}
+#ticker{position:fixed;left:3vw;right:3vw;bottom:2vh;font:400 clamp(16px,1.6vw,26px)/1.2 var(--fontT);color:var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+
+/* Фінал: типографський плакат на весь екран */
+#final{position:fixed;inset:0;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;justify-content:center;padding:6vh 6vw;gap:2vh}
+#final .k{font:400 clamp(18px,2vw,34px)/1 var(--fontT);color:var(--acc);margin:0}
+#final .w{font:400 clamp(60px,13vw,240px)/.9 var(--fontT);margin:0;overflow-wrap:anywhere}
+#final .rest{display:flex;flex-wrap:wrap;gap:1vh 4vw;font:400 clamp(22px,3vw,52px)/1.1 var(--fontT)}
+#final .rest span b{color:var(--acc);margin-right:.4em}
+#final .small{font-size:clamp(14px,1.3vw,20px);opacity:.75}
+
+/* Пульт ведучого: ховається, поки миша нерухома */
+#ctl{position:fixed;left:2vw;bottom:2vh;display:flex;gap:8px;flex-wrap:wrap;align-items:center;transition:opacity .3s;z-index:5}
+body.idle #ctl{opacity:0;pointer-events:none}
+#ctl button{background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600}
+#ctl button.main{background:var(--acc);color:var(--bg);font:400 20px var(--fontT);padding:10px 26px}
+#ctl button:focus-visible{outline:3px solid #fff}
+#status{background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:10px 14px;font-weight:600;font-size:15px}
+#net{display:inline-block;width:10px;height:10px;border-radius:50%;background:#999;margin-right:8px}
+#net.on{background:#3ddc84}#net.re,#net.off,#net.err{background:#ff3b30}
+
+dialog{background:#1c1c1f;color:#f4f1ea;border:0;border-radius:16px;padding:24px;width:min(820px,94vw);max-height:92vh}
 dialog::backdrop{background:rgba(0,0,0,.6)}
-dialog h2{margin:0 0 14px;font:400 28px var(--fontT)}
+dialog h2{margin:0 0 14px;font:600 26px "Golos Text",sans-serif}
 fieldset{border:0;padding:0;margin:0 0 18px}
 legend{font-weight:800;margin-bottom:8px}
-.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.themes label{border-radius:14px;padding:12px;cursor:pointer;border:3px solid transparent;font-weight:600;min-height:64px;display:flex;align-items:flex-end}
-.themes input{position:absolute;opacity:0}
-.themes label:has(input:checked){border-color:var(--ink)}
-.themes label:has(input:focus-visible){outline:3px solid var(--acc)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.opts label{border-radius:12px;padding:12px;cursor:pointer;border:3px solid transparent;font-weight:600;min-height:64px;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.opts label small{font-weight:400;opacity:.8;font-size:13px}
+.opts input{position:absolute;opacity:0}
+.opts label:has(input:checked){border-color:#fff}
+.opts label:has(input:focus-visible){outline:3px solid #ffd400}
+.style label{background:#2c2c2f}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row label{display:flex;gap:6px;align-items:center;min-height:44px}
-dialog input[type=text],dialog input[type=url],dialog select{background:var(--bg);border:2px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
+dialog input[type=text],dialog input[type=url],dialog select{background:#111;border:2px solid #444;border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .hint{font-size:14px;opacity:.75;margin:6px 0 0}
+.btn{background:#2c2c2f;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.btn.main{background:#ffd400;color:#111}
 #tnames .tn{display:flex;gap:8px;align-items:center}
 #tnames .sw{width:22px;height:22px;border-radius:6px;flex:none}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#plist{display:flex;flex-wrap:wrap;gap:6px;max-height:160px;overflow:auto}
+#plist button{background:#2c2c2f;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+#plist button:hover{background:#ff3b30}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body class="lobby">
-<header>
-  <h1 id="evt">Гонка на крик</h1>
-  <div id="meta"><i id="net" title="З'єднання"></i><span>Код</span><b id="code">····</b></div>
-</header>
-<main>
-  <aside id="join">
-    <div id="qr" class="qr"></div>
-    <p class="big">Скануй камерою телефона</p>
-    <p>впиши своє ім'я, а потім кричи в телефон</p>
-    <p id="url"></p>
-    <div id="host" hidden><div id="hqr" class="qr"></div><div><small>Свято веде</small><b id="hname"></b></div></div>
-  </aside>
-  <section id="trackWrap">
-    <canvas id="cv"></canvas>
-    <div id="loud" hidden><h3>Найгучніші</h3><ol id="loudList"></ol></div>
-    <div id="over">
-      <div id="cd" hidden></div>
-      <div id="podium" hidden>
-        <h2 id="ptitle">Переможці</h2>
-        <div id="teamWin" hidden></div>
-        <div class="steps" id="steps"></div>
-        <p id="rest"></p>
-      </div>
-    </div>
-  </section>
-</main>
-<footer>
-  <span id="count">Чекаємо гостей</span>
-  <button id="start">Старт</button>
-  <button id="again" hidden>Ще заїзд</button>
+<canvas id="cv"></canvas>
+<h1 id="evt">Гонка на крик</h1>
+
+<div id="ticket" class="t-classic">
+  <div id="qr" class="qr"></div>
+  <p class="go">Скануй і кричи</p>
+  <p class="sub">камерою телефона, впиши ім'я, вмикай мікрофон</p>
+  <div class="code" id="code">····</div>
+  <div id="host" hidden><div id="hqr"></div><div><small>Свято веде</small><b id="hname"></b></div></div>
+</div>
+
+<div id="cd" hidden></div>
+<div id="ticker" hidden></div>
+<section id="final" hidden>
+  <p class="k" id="fk">Переможець</p>
+  <p class="w" id="fw"></p>
+  <div class="rest" id="frest"></div>
+  <p class="small" id="fs2"></p>
+</section>
+
+<div id="ctl">
+  <span id="status"><i id="net"></i><span id="count">Чекаємо гостей</span></span>
+  <button class="main" id="start">Старт</button>
+  <button class="main" id="again" hidden>Ще заїзд</button>
   <button id="toLobby" hidden>До лобі</button>
   <button id="fs">На весь екран</button>
   <button id="setBtn">Налаштування</button>
-</footer>
+</div>
 
 <dialog id="settings">
   <form method="dialog" id="sform">
     <h2>Налаштування</h2>
-    <fieldset><legend>Тема свята</legend><div class="themes" id="themes"></div></fieldset>
+    <fieldset><legend>Свято</legend><div class="opts" id="themes"></div></fieldset>
+    <fieldset><legend>Стиль екрана</legend>
+      <div class="opts style">
+        <label><input type="radio" name="style" value="metaphor">Предмети свята<small>свічки на торті, кульки, келихи, гірлянда, ракети</small></label>
+        <label><input type="radio" name="style" value="world">Світ у перспективі<small>гравці мчать від горизонту на глядача</small></label>
+        <label><input type="radio" name="style" value="letters">Імена-літери<small>імена гостей розтягуються й летять екраном</small></label>
+      </div>
+    </fieldset>
     <fieldset><legend>Режим</legend>
       <div class="row">
         <label><input type="radio" name="mode" value="solo" id="mSolo"> Кожен сам за себе</label>
         <label><input type="radio" name="mode" value="team" id="mTeam"> Команди</label>
       </div>
-      <p class="hint">Для 40+ гостей краще команди: на екрані 2–4 великі машини, а в кутку найгучніші гравці.</p>
+      <p class="hint">Для 40+ гостей краще команди: на екрані 2–4 великі предмети, а внизу біжать імена найгучніших.</p>
       <div id="tnames" class="grid2"></div>
     </fieldset>
     <fieldset><legend>Довжина заїзду</legend>
@@ -145,7 +157,11 @@ dialog input[type=text],dialog input[type=url],dialog select{background:var(--bg
         <input type="text" id="hostName" maxlength="40" placeholder="Ім'я ведучого">
         <input type="url" id="hostLink" placeholder="https://instagram.com/...">
       </div>
-      <p class="hint">QR на ваш Instagram, Telegram чи сайт з'явиться на екрані, а гостям на телефоні після фінішу.</p>
+      <p class="hint">QR на ваш Instagram, Telegram чи сайт з'явиться на квитку, а гостям на телефоні після фінішу.</p>
+    </fieldset>
+    <fieldset><legend>Гравці</legend>
+      <div id="plist"></div>
+      <p class="hint">Клік по імені прибирає гравця (наприклад, з недоречним ім'ям). Він зможе ввести інше.</p>
     </fieldset>
     <fieldset><legend>Зв'язок</legend>
       <div class="grid2">
@@ -154,21 +170,28 @@ dialog input[type=text],dialog input[type=url],dialog select{background:var(--bg
       </div>
       <p class="hint">Якщо телефони не підключаються, оберіть інший сервер: QR оновиться сам.</p>
     </fieldset>
-    <div class="row"><button class="btn" id="saveSet" value="ok" style="background:var(--acc);color:var(--bg)">Готово</button></div>
+    <div class="row"><button class="btn main" id="saveSet" value="ok">Готово</button></div>
   </form>
 </dialog>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="core.js?v=3"></script>
+<script src="core.js?v=4"></script>
+<script src="render.js?v=4"></script>
 <script>
 {
 const $ = (i) => document.getElementById(i);
 const LEN = { short: 7, mid: 12, long: 20 };   // секунд на максимальному крику
-const MAXL = 16;                                  // скільки доріжок видно в соло
+const MAXL = 16;                                  // скільки гравців видно в соло
+const TITLE_INK = {
+  metaphor: { classic: '#f4f1ea', birthday: '#3a1d17', gender: '#2b2340', wedding: '#fbf3e6', newyear: '#f2f7f4' },
+  world: { classic: '#3b1606', birthday: '#3a1d17', gender: '#2b2340', wedding: '#fbf3e6', newyear: '#f2f7f4' },
+  letters: { classic: '#121217', birthday: '#3a1d17', gender: '#2b2340', wedding: '#5a0f2a', newyear: '#f2f7f4' }
+};
 
-const S = Object.assign({ theme: 'classic', modeBy: {}, teamsBy: {}, len: 'mid', title: '', hostName: '', hostLink: '', broker: 0, code: null },
+const S = Object.assign({ theme: 'classic', style: 'metaphor', modeBy: {}, teamsBy: {}, len: 'mid', title: '', hostName: '', hostLink: '', broker: 0, code: null },
   K.store.get('krik_host', {}));
+if (!K.R[S.style]) S.style = 'metaphor';
 if (!S.code) S.code = K.newCode();
 const save = () => K.store.set('krik_host', S);
 save();
@@ -185,10 +208,11 @@ function cfg() {
   teams = (S.teamsBy[S.theme] || th.teams.map((t) => t[0])).map((n, i) => [n, th.teams[i] ? th.teams[i][1] : th.cars[i]]);
   if (mode === 'team' && teams.length < 2) teams = th.teams.slice(0, 2);
   K.applyTheme(th);
+  document.documentElement.style.setProperty('--title', TITLE_INK[S.style][S.theme] || th.ink);
+  $('ticket').className = 't-' + S.theme;
   $('evt').textContent = S.title || th.title;
   $('code').textContent = S.code;
   link = new URL('play.html?r=' + S.code + '&b=' + S.broker, location.href).href;
-  $('url').textContent = link.replace(/^https?:\/\//, '');
   qrInto($('qr'), link);
   let hl = null;
   try { const u = new URL(S.hostLink); if (u.protocol === 'https:' || u.protocol === 'http:') hl = u.href; } catch (e) {}
@@ -229,7 +253,7 @@ function onMsg(sub, d) {
     let p = players.get(d.i);
     if (!p) {
       if (players.size >= 600) return;
-      p = { id: d.i, c: colorN++, j: joinN++, p: 0, v: 0, sv: 0, vt: 0, fin: 0, peak: 0, en: 0, y: null, spin: 0 };
+      p = { id: d.i, c: colorN++, j: joinN++, p: 0, v: 0, sv: 0, vt: 0, fin: 0, peak: 0, en: 0 };
       players.set(d.i, p);
     }
     p.name = name;
@@ -246,7 +270,7 @@ function onMsg(sub, d) {
 function state() {
   const pl = {};
   for (const p of players.values()) pl[p.id] = [p.c % th.cars.length, p.team];
-  const s = { ph: phase, th: S.theme, m: mode, tm: teams.map((t) => t[0]), h: { n: S.hostName, l: S.hostLink }, rid, pl, k: [...kicked.keys()], ttl: S.title };
+  const s = { ph: phase, th: S.theme, st: S.style, m: mode, tm: teams.map((t) => t[0]), h: { n: S.hostName, l: S.hostLink }, rid, pl, k: [...kicked.keys()], ttl: S.title };
   if (phase === 'count') s.cd = Math.max(0, cdEnd - performance.now()) / 1000;
   if (phase === 'end') { s.res = results; s.tw = teamWin; }
   return s;
@@ -254,9 +278,16 @@ function state() {
 setInterval(() => { if (dirty && net && net.ok) { net.pub('s', state(), true); dirty = false; } }, 400);
 setInterval(() => {
   if (phase !== 'race' || !net || !net.ok) return;
-  const arr = [...players.values()].sort((a, b) => (a.fin && b.fin ? a.fin - b.fin : b.p - a.p));
+  const arr = ranked();
   net.pub('r', { o: arr.map((p) => p.id), p: arr.map((p) => Math.round(p.p * 100)), tp: tp.map((x) => Math.round(x * 100)) });
 }, 500);
+function ranked() {
+  return [...players.values()].sort((a, b) => {
+    if (a.fin && b.fin) return a.fin - b.fin;
+    if (a.fin || b.fin) return a.fin ? -1 : 1;
+    return b.p - a.p;
+  });
+}
 
 /* ---------- Звуки ---------- */
 let ac = null;
@@ -264,12 +295,12 @@ function beep(f, dur, vol = 0.2) {
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     const o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'square'; o.frequency.value = f; g.gain.value = vol;
+    o.type = 'triangle'; o.frequency.value = f; g.gain.value = vol;
     g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
     o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
   } catch (e) {}
 }
-function fanfare() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.25, 0.15), i * 140)); }
+function fanfare() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.3, 0.2), i * 140)); }
 
 /* ---------- Фази ---------- */
 function setPhase(p) {
@@ -278,10 +309,10 @@ function setPhase(p) {
   $('again').hidden = p !== 'end';
   $('toLobby').hidden = p !== 'end';
   $('cd').hidden = p !== 'count';
-  $('podium').hidden = p !== 'end';
-  $('loud').hidden = !(mode === 'team' && (p === 'race'));
+  $('final').hidden = p !== 'end';
+  $('ticker').hidden = !(mode === 'team' && p === 'race');
+  wake();
   dirty = true;
-  requestAnimationFrame(resize);
 }
 function startCount() {
   if (!players.size) { note('Ще ніхто не приєднався: покажіть гостям QR'); return; }
@@ -293,18 +324,14 @@ function startCount() {
   let last = 4;
   const tick = () => {
     const left = Math.ceil((cdEnd - performance.now()) / 1000);
-    if (left !== last && left > 0) { last = left; $('cd').textContent = left; beep(440, 0.18); }
-    if (left <= 0) { beep(880, 0.4); raceT = 0; endAt = 0; setPhase('race'); return; }
-    requestAnimationFrame(tick);
+    if (left !== last && left > 0) { last = left; $('cd').textContent = left; beep(440, 0.2); }
+    if (left <= 0) { beep(880, 0.5); raceT = 0; endAt = 0; setPhase('race'); return; }
+    setTimeout(tick, 50);
   };
   tick();
 }
 function finish() {
-  const arr = [...players.values()].sort((a, b) => {
-    if (a.fin && b.fin) return a.fin - b.fin;
-    if (a.fin || b.fin) return a.fin ? -1 : 1;
-    return b.p - a.p;
-  });
+  const arr = ranked();
   results = {};
   if (mode === 'team') {
     teamWin = tp.indexOf(Math.max(...tp));
@@ -315,71 +342,47 @@ function finish() {
   }
   setPhase('end');
   fanfare();
-  showPodium(arr);
+  showFinal(arr);
 }
-function showPodium(arr) {
-  const steps = $('steps'); steps.textContent = '';
-  $('teamWin').hidden = mode !== 'team';
+function showFinal(arr) {
+  const rest = $('frest'); rest.textContent = '';
+  const add = (n, name, extra) => { const s = document.createElement('span'); const b = document.createElement('b'); b.textContent = n; s.append(b, name + (extra || '')); rest.appendChild(s); };
   if (mode === 'team') {
-    $('ptitle').textContent = 'Перемогла команда';
-    $('teamWin').textContent = teams[teamWin][0];
-    $('teamWin').style.color = teams[teamWin][1];
-    const byLoud = [...players.values()].filter((p) => p.en > 0).sort((a, b) => b.en - a.en).slice(0, 3);
-    const pod = [byLoud[1], byLoud[0], byLoud[2]];
-    $('rest').textContent = byLoud.length ? 'Найгучніші гравці заїзду' : '';
-    pod.forEach((p, i) => steps.appendChild(step(p, [2, 1, 3][i])));
+    $('fk').textContent = 'Перемогла команда';
+    $('fw').textContent = teams[teamWin][0];
+    $('fw').style.color = teams[teamWin][1];
+    const loud = [...players.values()].filter((p) => p.en > 0).sort((a, b) => b.en - a.en).slice(0, 5);
+    loud.forEach((p, i) => add(i + 1, p.name));
+    $('fs2').textContent = loud.length ? 'Найгучніші гравці заїзду' : '';
   } else {
-    $('ptitle').textContent = 'Переможці';
-    const pod = [arr[1], arr[0], arr[2]];
-    pod.forEach((p, i) => steps.appendChild(step(p, [2, 1, 3][i])));
-    const rest = arr.slice(3, 10).map((p, i) => (i + 4) + '. ' + p.name);
-    $('rest').textContent = rest.join('   ');
+    const w = arr[0];
+    $('fk').textContent = 'Найгучніший';
+    $('fw').textContent = w ? w.name : '';
+    $('fw').style.color = '';
+    arr.slice(1, 6).forEach((p, i) => add(i + 2, p.name));
+    $('fs2').textContent = w && w.peak ? 'Пік переможця: ' + w.peak + ' дБ' : '';
   }
 }
-function step(p, place) {
-  const d = document.createElement('div'); d.className = 'step';
-  if (!p) return d;
-  const n = document.createElement('div'); n.className = 'n'; n.textContent = p.name;
-  const db = document.createElement('div'); db.className = 'd'; db.textContent = p.peak ? 'пік ' + p.peak + ' дБ' : '';
-  const col = document.createElement('div'); col.className = 'col'; col.textContent = place;
-  d.append(n, db, col);
-  return d;
-}
 
-/* ---------- Малювання ---------- */
-const cv = $('cv'), cx = cv.getContext('2d');
-let W = 0, H = 0;
-function resize() {
-  const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-  W = r.width; H = r.height;
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-new ResizeObserver(resize).observe(cv);
-
+/* ---------- Симуляція ---------- */
 let lastT = performance.now(), clock = 0, lastLoud = 0;
-// Симуляція йде таймером, а не кадрами: гонка не стає, навіть якщо вікно сховане
 setInterval(() => {
   const now = performance.now();
   const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now; clock += dt;
-  // рівні гучності: згасають, якщо телефон замовк
   for (const p of players.values()) {
-    const fresh = now - p.vt < 1200;
-    if (!fresh) p.v *= Math.pow(0.1, dt);
+    if (now - p.vt >= 1200) p.v *= Math.pow(0.1, dt);
     p.sv += (p.v - p.sv) * Math.min(1, dt * 8);
-    p.spin += dt * (2 + p.sv * 20);
   }
-  if (phase === 'race') step2(dt, now);
+  if (phase === 'race') step(dt, now);
 }, 33);
-function frame(now) { draw(now); requestAnimationFrame(frame); }
-function step2(dt, now) {
+function step(dt, now) {
   raceT += dt;
   const len = LEN[S.len] || 12;
   for (const p of players.values()) {
     p.en += p.sv * dt;
     if (mode === 'solo' && !p.fin) {
       p.p += dt * Math.pow(p.sv, 1.35) / len;
-      if (p.p >= 1) { p.p = 1; p.fin = ++finN; beep(660 + finN * 120, 0.2, 0.12); }
+      if (p.p >= 1) { p.p = 1; p.fin = ++finN; beep(660 + finN * 120, 0.25, 0.15); }
     } else if (mode === 'team') {
       p.p = Math.min(1, p.p + dt * Math.pow(p.sv, 1.35) / len);
     }
@@ -394,112 +397,82 @@ function step2(dt, now) {
     if (Math.max(...tp) >= 1) finish();
     if (now - lastLoud > 700) {
       lastLoud = now;
-      const top = [...players.values()].filter((p) => p.en > 0).sort((a, b) => b.en - a.en).slice(0, 5);
-      const ol = $('loudList'); ol.textContent = '';
-      top.forEach((p) => { const li = document.createElement('li'); li.textContent = p.name; li.style.color = teams[p.team][1]; ol.appendChild(li); });
+      const top = [...players.values()].filter((p) => p.en > 0).sort((a, b) => b.en - a.en).slice(0, 6);
+      $('ticker').textContent = top.length ? 'Найгучніші: ' + top.map((p) => p.name).join('  ·  ') : '';
     }
   } else {
     const n = players.size;
-    if (!endAt && (finN >= Math.min(3, n))) endAt = raceT + 2.5;
+    if (!endAt && finN >= Math.min(3, n)) endAt = raceT + 2.5;
     if ((endAt && raceT >= endAt) || raceT > len * 7) finish();
   }
 }
-function lanesList() {
-  const all = [...players.values()];
-  if (mode === 'team') return null;
-  if (all.length <= MAXL) return all.sort((a, b) => a.j - b.j);
-  if (phase === 'lobby') return all.sort((a, b) => b.j - a.j).slice(0, MAXL);
-  return all.sort((a, b) => (a.fin && b.fin ? a.fin - b.fin : (a.fin ? -1 : b.fin ? 1 : b.p - a.p))).slice(0, MAXL);
+
+/* ---------- Малювання ---------- */
+const cv = $('cv'), cx = cv.getContext('2d');
+let W = 0, H = 0;
+function resize() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-function draw(now) {
-  if (!W) return;
-  const t = clock;
-  const pad = 14, sx = W * 0.07, fx = W * 0.9;
-  let list = lanesList();
-  const L = mode === 'team' ? teams.length : Math.max(list.length, phase === 'lobby' ? 4 : 1);
-  const lh = (H - pad * 2) / L;
-  const lanes = { y0: pad, h: lh, length: L };
-  if (mode === 'team' && th.track === 'nursery') lanes.tint = teams.map((x) => K.shade(x[1], 0.75));
-  K.drawTrack(th, cx, W, H, lanes, sx, fx, t);
-  const lab = th.track === 'nursery' || th.track === 'snow' ? th.track === 'snow' ? '#0d2b24' : '#2b2340' : th.ink;
-  cx.textBaseline = 'bottom';
+addEventListener('resize', resize); resize();
+
+function sceneItems() {
   if (mode === 'team') {
     const cnt = teams.map(() => 0);
     for (const p of players.values()) cnt[p.team]++;
-    teams.forEach((tm, i) => {
-      const s = Math.min(lh * 0.95, W * 0.2), y = pad + (i + 1) * lh - lh * 0.12;
-      const prog = phase === 'lobby' ? 0 : tp[i] || 0;
-      const vv = phase === 'race' ? tv[i] : avgV(i);
-      const x = sx + s * 0.5 + prog * (fx - sx - s * 0.5) + (phase === 'lobby' ? Math.sin(t * 40) * vv * 3 : 0);
-      cx.font = Math.round(Math.min(lh * 0.22, 44)) + 'px ' + th.font + ', sans-serif';
-      cx.fillStyle = th.track === 'nursery' || th.track === 'snow' ? K.shade(tm[1], -0.45) : tm[1];
-      cx.fillText(tm[0] + '  ·  ' + cnt[i], 20, pad + i * lh + Math.min(lh * 0.22, 44) + 10);
-      K.drawCar(th.car, cx, x, y, s, tm[1], t, vv, t * (2 + vv * 20));
-    });
-  } else {
-    const fs = Math.round(Math.max(12, Math.min(lh * 0.3, 30)));
-    cx.font = '600 ' + fs + 'px "Golos Text", sans-serif';
-    const many = players.size > MAXL;
-    list.forEach((p, i) => {
-      const ty = pad + i * lh;
-      if (p.y == null || !many) p.y = ty; else p.y += (ty - p.y) * 0.12;
-      const s = Math.min(lh * 1.25, W * 0.085);
-      const x = sx + s * 0.5 + p.p * (fx - sx - s * 0.5) + (phase === 'lobby' ? Math.sin(t * 40 + p.j) * p.sv * 3 : 0);
-      const gy = p.y + lh - lh * 0.1;
-      const col = th.cars[p.c % th.cars.length];
-      K.drawCar(th.car, cx, x, gy, s, col, t + p.j, p.sv, p.spin);
-      cx.fillStyle = lab;
-      const label = (many && phase !== 'lobby' ? (i + 1) + '. ' : '') + p.name + (p.fin ? '  ✓' + p.fin : '');
-      const tx = Math.max(6, Math.min(x - s * 0.5, W - cx.measureText(label).width - 6));
-      cx.fillText(label, tx, p.y + fs + 2);
-    });
-    if (!list.length) {
-      cx.fillStyle = lab; cx.font = Math.round(Math.min(H * 0.06, 40)) + 'px ' + th.font + ', sans-serif';
-      cx.textBaseline = 'middle';
-      cx.fillText('Тут з\u2019являться машинки гостей', sx + 20, H / 2);
-    }
+    return teams.map((t, i) => ({
+      label: t[0] + ' · ' + cnt[i], col: t[1],
+      p: phase === 'lobby' ? 0 : tp[i] || 0,
+      v: phase === 'race' ? tv[i] || 0 : avgV(i),
+      fin: phase === 'end' && i === teamWin ? 1 : 0
+    }));
   }
-  if (th.track === 'snow') K.drawSnow(cx, W, H, t);
+  const all = [...players.values()];
+  let list;
+  if (all.length <= MAXL) list = all.sort((a, b) => a.j - b.j);
+  else if (phase === 'lobby') list = all.sort((a, b) => b.j - a.j).slice(0, MAXL);
+  else list = ranked().slice(0, MAXL);
+  const many = all.length > MAXL && phase !== 'lobby';
+  return list.map((p, i) => ({ label: (many ? (i + 1) + '. ' : '') + p.name, col: th.cars[p.c % th.cars.length], p: p.p, v: p.sv, fin: p.fin }));
 }
-function avgV(i) {
-  let s = 0, n = 0;
-  for (const p of players.values()) if (p.team === i) { s += p.sv; n++; }
-  return n ? s / n : 0;
+function avgV(i) { let s = 0, n = 0; for (const p of players.values()) if (p.team === i) { s += p.sv; n++; } return n ? s / n : 0; }
+function frame() {
+  const lobby = phase === 'lobby';
+  const A = { x: W * 0.03, y: H * 0.15, w: lobby ? W * 0.6 : W * 0.94, h: H * 0.8, W, H };
+  let items = sceneItems();
+  if (!items.length) items = [{ label: 'Твоє ім\u2019я', col: th.cars[0], p: 0, v: 0.2 + 0.2 * Math.sin(clock * 3), fin: 0 }, { label: 'Скануй QR', col: th.cars[1], p: 0, v: 0.1, fin: 0 }, { label: 'і кричи', col: th.cars[2], p: 0, v: 0.3, fin: 0 }];
+  try { K.R[S.style].draw(cx, A, { th, key: S.theme, mode, phase, t: clock, items }); } catch (e) { console.error(e); }
+  requestAnimationFrame(frame);
 }
+
+/* ---------- Статус і пульт ---------- */
+let noteUntil = 0;
+function note(s) { $('count').textContent = s; noteUntil = performance.now() + 3000; }
 setInterval(() => {
+  if (performance.now() < noteUntil) return;
   const n = players.size;
   const word = n % 10 === 1 && n % 100 !== 11 ? 'гравець' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'гравці' : 'гравців';
   let s = n ? n + ' ' + word : 'Чекаємо гостей';
   if (mode === 'solo' && n > MAXL) s += ' · на екрані найшвидші ' + MAXL;
-  if (phase === 'lobby' && mode === 'solo' && n) s += '  ·  подвійний клік по машинці прибирає гравця';
-  if (performance.now() > noteUntil) $('count').textContent = s;
+  $('count').textContent = s;
 }, 500);
+let idleT = 0;
+function wake() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (!$('settings').open) document.body.classList.add('idle'); }, 3500); }
+addEventListener('mousemove', wake); addEventListener('keydown', wake);
 
-// Ведучий може прибрати гравця з недоречним ім'ям: два кліки по його машинці в лобі
-let pendingKick = null, kickT = 0, noteUntil = 0;
-function note(s) { $('count').textContent = s; noteUntil = performance.now() + 3000; }
-cv.addEventListener('click', (e) => {
-  if (phase !== 'lobby' || mode === 'team') return;
-  const r = cv.getBoundingClientRect(), y = e.clientY - r.top;
-  const list = lanesList(), lh = (H - 28) / Math.max(list.length, 4);
-  const p = list[Math.floor((y - 14) / lh)];
-  if (!p) return;
-  if (pendingKick === p) { kicked.set(p.id, p.name); players.delete(p.id); pendingKick = null; dirty = true; note('Гравця «' + p.name + '» прибрано'); return; }
-  pendingKick = p; note('Прибрати «' + p.name + '»? Клікніть по машинці ще раз');
-  clearTimeout(kickT); kickT = setTimeout(() => { pendingKick = null; }, 3000);
-});
-
-/* ---------- Кнопки й налаштування ---------- */
 $('start').addEventListener('click', startCount);
 $('again').addEventListener('click', startCount);
 $('toLobby').addEventListener('click', () => { for (const p of players.values()) { p.p = 0; p.fin = 0; } tp = []; setPhase('lobby'); });
 $('fs').addEventListener('click', () => { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen?.().catch(() => {}); });
 addEventListener('keydown', (e) => {
   if ($('settings').open || e.target.tagName === 'INPUT') return;
-  if (e.code === 'Space') { e.preventDefault(); if (phase === 'lobby') startCount(); else if (phase === 'end') startCount(); }
-  if (e.key === 'f' || e.key === 'а') $('fs').click();
+  if (e.code === 'Space') { e.preventDefault(); if (phase === 'lobby' || phase === 'end') startCount(); }
+  if (e.code === 'KeyF') $('fs').click();
 });
 
+/* ---------- Налаштування ---------- */
 const themesEl = $('themes');
 themesEl.innerHTML = Object.entries(K.THEMES).map(([k, t]) =>
   '<label style="background:' + t.bg + ';color:' + t.ink + ';font-family:' + t.font.replace(/"/g, "'") + '"><input type="radio" name="th" value="' + k + '">' + t.name + '</label>').join('');
@@ -507,10 +480,21 @@ K.BROKERS.forEach((b, i) => { const o = document.createElement('option'); o.valu
 
 function fillForm() {
   themesEl.querySelector('input[value="' + S.theme + '"]').checked = true;
+  document.querySelector('input[name=style][value="' + S.style + '"]').checked = true;
   $(mode === 'team' ? 'mTeam' : 'mSolo').checked = true;
   $({ short: 'lS', mid: 'lM', long: 'lL' }[S.len] || 'lM').checked = true;
   $('title').value = S.title; $('hostName').value = S.hostName; $('hostLink').value = S.hostLink; $('broker').value = S.broker;
-  drawTeamInputs();
+  drawTeamInputs(); drawPlayers();
+}
+function drawPlayers() {
+  const box = $('plist'); box.textContent = '';
+  if (!players.size) { box.textContent = 'Поки нікого'; return; }
+  for (const p of players.values()) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name;
+    b.title = 'Прибрати';
+    b.addEventListener('click', () => { kicked.set(p.id, p.name); players.delete(p.id); dirty = true; drawPlayers(); });
+    box.appendChild(b);
+  }
 }
 function drawTeamInputs() {
   const box = $('tnames'); box.textContent = '';
@@ -538,10 +522,10 @@ $('settings').addEventListener('close', () => {
   const k = document.querySelector('input[name=th]:checked').value;
   const m = document.querySelector('input[name=mode]:checked').value;
   S.theme = k; S.modeBy[k] = m;
+  S.style = document.querySelector('input[name=style]:checked').value;
   if (m === 'team') {
     const names = [0, 1, 2, 3].map((i) => K.cleanText(($('team' + i) || {}).value, 24)).filter(Boolean);
-    S.teamsBy[k] = names.length >= 2 ? names : null;
-    if (!S.teamsBy[k]) delete S.teamsBy[k];
+    if (names.length >= 2) S.teamsBy[k] = names; else delete S.teamsBy[k];
   }
   S.len = document.querySelector('input[name=len]:checked').value;
   S.title = $('title').value.trim(); S.hostName = $('hostName').value.trim(); S.hostLink = $('hostLink').value.trim();
@@ -550,7 +534,8 @@ $('settings').addEventListener('close', () => {
   save(); cfg();
   for (const p of players.values()) p.team = Math.min(p.team, teams.length - 1);
   if (bChanged) connect();
-  setPhase(phase === 'lobby' ? 'lobby' : phase);
+  setPhase(phase);
+  wake();
 });
 
 cfg(); connect(); setPhase('lobby');
