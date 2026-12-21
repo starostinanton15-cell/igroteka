@@ -171,6 +171,7 @@ const S = Object.assign({ theme: 'classic', modeBy: {}, teamsBy: {}, len: 'mid',
   K.store.get('krik_host', {}));
 if (!S.code) S.code = K.newCode();
 const save = () => K.store.set('krik_host', S);
+save();
 
 let th, mode, teams, link;
 let players = new Map(), kicked = new Map(), colorN = 0, joinN = 0;
