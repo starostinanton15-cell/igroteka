@@ -21,7 +21,7 @@ h1{font:400 clamp(26px,3.4vw,52px)/1.05 var(--fontT);margin:0;flex:1}
 #net{width:12px;height:12px;border-radius:50%;background:#999}
 #net.on{background:#3ddc84}#net.re,#net.off,#net.err{background:#ff3b30}
 main{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:0;min-height:0}
-body.race main,body.count main,body.end main{grid-template-columns:0 minmax(0,1fr)}
+body.race main,body.count main,body.end main{grid-template-columns:minmax(0,1fr)}
 body.race #join,body.count #join,body.end #join{display:none}
 #join{background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 24px;text-align:center;overflow:hidden}
 .qr{background:#fff;border-radius:18px;padding:14px;line-height:0}
@@ -357,8 +357,10 @@ function resize() {
 new ResizeObserver(resize).observe(cv);
 
 let lastT = performance.now(), clock = 0, lastLoud = 0;
-function frame(now) {
-  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; clock += dt;
+// Симуляція йде таймером, а не кадрами: гонка не стає, навіть якщо вікно сховане
+setInterval(() => {
+  const now = performance.now();
+  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now; clock += dt;
   // рівні гучності: згасають, якщо телефон замовк
   for (const p of players.values()) {
     const fresh = now - p.vt < 1200;
@@ -367,9 +369,8 @@ function frame(now) {
     p.spin += dt * (2 + p.sv * 20);
   }
   if (phase === 'race') step2(dt, now);
-  draw(now);
-  requestAnimationFrame(frame);
-}
+}, 33);
+function frame(now) { draw(now); requestAnimationFrame(frame); }
 function step2(dt, now) {
   raceT += dt;
   const len = LEN[S.len] || 12;
