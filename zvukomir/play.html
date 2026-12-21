@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#0d1530">
+<meta name="theme-color" content="#1d4a3b">
 <title>Звукомір бажань</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,14 +15,14 @@
 html,body{height:100%;overflow:hidden}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));transition:background .5s;
-  --bg:#0d1530;--fg:#f3e6c4;--acc:#d9a441;--hot:#e2483d;--title:'Dela Gothic One',sans-serif;--body:'IBM Plex Mono',monospace;user-select:none;-webkit-user-select:none}
+  --bg:#1d4a3b;--fg:#f4f3ec;--acc:#f4f3ec;--hot:#c8102e;--title:'Handjet',sans-serif;--body:'Sofia Sans Extra Condensed',sans-serif;user-select:none;-webkit-user-select:none}
 .hidden{display:none!important}
 h1{font-family:var(--title);font-size:clamp(28px,9vw,46px);line-height:1.05}
 .sub{opacity:.7;font-size:16px;margin-top:10px;line-height:1.4}
 .btn{font:inherit;font-family:var(--title);font-size:22px;border:0;background:var(--acc);color:var(--bg);padding:20px 30px;border-radius:60px;margin-top:28px;width:100%;max-width:340px}
 input{font:inherit;font-family:var(--title);font-size:34px;text-align:center;letter-spacing:.2em;text-transform:uppercase;width:100%;max-width:300px;padding:14px;border:3px solid var(--fg);background:transparent;color:var(--fg);border-radius:12px;margin-top:22px}
 #wish{font-family:var(--title);font-size:clamp(24px,7.5vw,40px);line-height:1.1;margin:14px 0 8px;text-wrap:balance}
-.label{font-size:13px;letter-spacing:.25em;text-transform:uppercase;opacity:.6}
+.label{font-size:13px;opacity:.65;font-size:15px}
 #ring{position:relative;width:min(70vw,320px);height:min(70vw,320px);margin:26px auto 0;display:flex;align-items:center;justify-content:center}
 #ring .dot{position:absolute;inset:0;border-radius:50%;background:var(--acc);transform:scale(.2);transition:transform .08s linear,background .2s}
 #ring .rim{position:absolute;inset:0;border-radius:50%;border:3px dashed var(--fg);opacity:.35}
@@ -31,10 +31,33 @@ input{font:inherit;font-family:var(--title);font-size:34px;text-align:center;let
 #mini{width:min(60vw,260px);height:10px;border-radius:10px;background:rgba(127,127,127,.25);margin:22px auto 0;overflow:hidden}
 #mini i{display:block;height:100%;width:0;background:var(--acc);transition:width .1s}
 .big{font-family:var(--title);font-size:clamp(60px,22vw,120px);line-height:1;color:var(--acc)}
-body[data-t=wd] #wish,body[data-t=wd] h1{font-style:italic;font-weight:500}
-body[data-t=wd] .btn{border-radius:0;background:var(--hot);color:#fbf6ec}
-body[data-t=gp] .btn,body[data-t=gp] #ring .dot{background:linear-gradient(135deg,#f28bb3,#6aa9f4);color:#fff}
-body[data-t=bd] #ring .rim{border-style:dotted;border-width:6px}
+/* Чек премії */
+body[data-t=ny] h1,body[data-t=ny] #wish{font-family:'Sofia Sans Extra Condensed';font-weight:800}
+body[data-t=ny] #ring .dot{border-radius:6px;background:#0c2a1f;transform:none!important;inset:20% 8%}
+body[data-t=ny] #ring b{color:#8ff0b8;font-family:'Handjet';font-weight:800;font-size:clamp(70px,24vw,120px)}
+body[data-t=ny] #ring .rim{border:0}
+body[data-t=ny] .btn{font-family:'Handjet';font-weight:800;border-radius:4px;background:#f4f3ec;color:#1d4a3b}
+/* Сейсмограф */
+body[data-t=bd]{background-image:linear-gradient(#dde9e2 1px,transparent 1px),linear-gradient(90deg,#dde9e2 1px,transparent 1px);background-size:10px 10px}
+body[data-t=bd] h1,body[data-t=bd] #wish{font-weight:400;font-size:clamp(22px,6.4vw,34px);line-height:1.15}
+body[data-t=bd] #ring .rim{border:2px dashed #161616;opacity:.5}
+body[data-t=bd] #ring b{color:#161616;background:#ffe600;padding:0 .1em;font-family:'Oi';font-weight:400;font-size:clamp(28px,9vw,44px)}
+body[data-t=bd] .btn{border-radius:0;background:#e4322b;color:#fff;font-family:'Geologica';font-weight:900}
+body[data-t=bd] .big{color:#161616;background:#ffe600;display:inline-block;font-family:'Oi';font-size:clamp(44px,15vw,84px)}
+/* УЗД */
+body[data-t=gp] #ring .dot{background:radial-gradient(circle,#e9e6de 0 30%,rgba(233,230,222,.15) 70%)}
+body[data-t=gp] #ring .rim{border:1px solid #7fdbff;opacity:.6}
+body[data-t=gp] #ring b{color:#000}
+body[data-t=gp] .btn{border-radius:0;background:#7fdbff;color:#000;font-weight:500}
+body[data-t=gp] .big{color:#e9e6de}
+/* Гіркометр */
+body[data-t=wd] h1,body[data-t=wd] #wish{font-family:'Bona Nova';font-style:italic;font-weight:400}
+body[data-t=wd] #ring .rim{border:6px dotted #1c3f94;opacity:1}
+body[data-t=wd] #ring .dot{background:#1c3f94}
+body[data-t=wd] #ring b{color:#fff}
+body[data-t=wd] #ring.hot .dot{background:#b3123f}
+body[data-t=wd] .btn{background:#1c3f94;color:#fff}
+body[data-t=wd] .big{color:#b3123f}
 </style>
 </head>
 <body>
@@ -48,7 +71,7 @@ body[data-t=bd] #ring .rim{border-style:dotted;border-width:6px}
 <div id="vMic" class="hidden">
   <h1>Ви в грі!</h1>
   <p class="sub">Щоб ваш крик рахувався, дозвольте доступ до мікрофона. Звук нікуди не записується, передається лише рівень гучності.</p>
-  <button class="btn" id="micGo">🎤 Увімкнути мікрофон</button>
+  <button class="btn" id="micGo">Увімкнути мікрофон</button>
   <p class="sub" id="micErr" style="color:var(--hot)"></p>
 </div>
 <div id="vPlay" class="hidden">
@@ -57,7 +80,7 @@ body[data-t=bd] #ring .rim{border-style:dotted;border-width:6px}
   <h1 id="msg"></h1>
   <div id="ring" class="hidden"><div class="rim"></div><div class="dot"></div><b id="me">0</b></div>
   <div id="mini"><i></i></div>
-  <p class="sub" id="hint">Перевірте: скажіть щось, смужка має рухатись</p>
+  <p class="sub" id="hint">Скажіть щось уголос: смужка має рухатися.</p>
 </div>
 <script>
 (function(){
@@ -108,13 +131,13 @@ function render(){
   $('ring').classList.toggle('hidden',!shouting&&ph!=='count');
   $('mini').classList.toggle('hidden',shouting||ph==='count');
   $('hint').classList.toggle('hidden',!(ph==='lobby'||ph==='setup'||!ph));
-  l.textContent=st.total&&st.wish?'Бажання '+(st.idx+1)+' / '+st.total:'';
+  l.textContent=st.total&&st.wish?'Бажання '+(st.idx+1)+' з '+st.total:'';
   w.textContent=st.wish||'';
   if(!ph||ph==='setup'){m.textContent='Ведучий налаштовує гру…'}
   else if(ph==='lobby'){m.textContent='Ви в грі! Дивіться на екран'}
   else if(ph==='ready'){m.textContent='Готуйтеся кричати!'}
   else if(ph==='count'){m.textContent='Вдихніть…'}
-  else if(ph==='shout'){m.textContent='КРИЧІТЬ!'}
+  else if(ph==='shout'){m.textContent='Кричіть!'}
   else if(ph==='result'){m.innerHTML='';m.appendChild(document.createTextNode('Зал видав'));var b=document.createElement('div');b.className='big';b.textContent=(st.score||0)+'%';m.appendChild(b)}
   else if(ph==='end'){l.textContent='Перемогло бажання';w.textContent=st.win||'';m.innerHTML='';var b2=document.createElement('div');b2.className='big';b2.textContent=(st.score||0)+'%';m.appendChild(b2)}
   if(navigator.vibrate&&ph==='shout'&&!render.vib){navigator.vibrate(200);render.vib=1}

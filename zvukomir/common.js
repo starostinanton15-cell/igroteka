@@ -103,17 +103,17 @@
 
   // Кольори й шрифти тем для телефона (екран ведучого має повні стилі у index.html)
   var THEMES = {
-    ny: { name: 'Новорічний корпоратив', bg: '#0d1530', fg: '#f3e6c4', acc: '#d9a441', hot: '#e2483d',
-      font: "'Dela Gothic One', sans-serif", body: "'IBM Plex Mono', monospace" },
-    bd: { name: 'День народження', bg: '#ffd9c2', fg: '#2a1240', acc: '#ff4f6d', hot: '#7b2ff7',
-      font: "'Rubik Mono One', sans-serif", body: "'Rubik', sans-serif" },
-    gp: { name: 'Гендер-паті', bg: '#f7f1e8', fg: '#2c2a3a', acc: '#f28bb3', hot: '#6aa9f4',
-      font: "'Yeseva One', serif", body: "'Comfortaa', sans-serif" },
-    wd: { name: 'Весілля', bg: '#f4ede1', fg: '#3b2a1e', acc: '#b8893b', hot: '#8a2f3c',
-      font: "'Cormorant Garamond', serif", body: "'Cormorant Garamond', serif" }
+    ny: { name: 'Чек премії', bg: '#1d4a3b', fg: '#f4f3ec', acc: '#f4f3ec', hot: '#c8102e',
+      font: "'Handjet', sans-serif", body: "'Sofia Sans Extra Condensed', sans-serif" },
+    bd: { name: 'Сейсмограф', bg: '#f6f7f1', fg: '#161616', acc: '#e4322b', hot: '#ffe600',
+      font: "'Oi', sans-serif", body: "'Geologica', sans-serif" },
+    gp: { name: 'УЗД', bg: '#000000', fg: '#e9e6de', acc: '#7fdbff', hot: '#e9e6de',
+      font: "'Tektur', sans-serif", body: "'Tektur', sans-serif" },
+    wd: { name: 'Гіркометр', bg: '#f3f5fa', fg: '#1c3f94', acc: '#1c3f94', hot: '#b3123f',
+      font: "'Ruslan Display', serif", body: "'Bona Nova', serif" }
   };
 
-  var FONTS_URL = 'https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=IBM+Plex+Mono:wght@400;600&family=Rubik+Mono+One&family=Rubik:wght@400;700;900&family=Yeseva+One&family=Comfortaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Marck+Script&display=swap';
+  var FONTS_URL = 'https://fonts.googleapis.com/css2?family=Handjet:wght@400;700;800&family=Sofia+Sans+Extra+Condensed:wght@400;700;800&family=Oi&family=Geologica:wght@400;800;900&family=Tektur:wght@400;500&family=Bona+Nova:ital,wght@0,400;0,700;1,400&family=Ruslan+Display&display=swap';
 
   w.ZV = {
     BROKERS: BROKERS, TOPIC_ROOT: TOPIC_ROOT, rnd: rnd, roomCode: roomCode,
