@@ -432,7 +432,7 @@ function draw(now) {
       const vv = phase === 'race' ? tv[i] : avgV(i);
       const x = sx + s * 0.5 + prog * (fx - sx - s * 0.5) + (phase === 'lobby' ? Math.sin(t * 40) * vv * 3 : 0);
       cx.font = Math.round(Math.min(lh * 0.22, 44)) + 'px ' + th.font + ', sans-serif';
-      cx.fillStyle = tm[1];
+      cx.fillStyle = th.track === 'nursery' || th.track === 'snow' ? K.shade(tm[1], -0.45) : tm[1];
       cx.fillText(tm[0] + '  ·  ' + cnt[i], 20, pad + i * lh + Math.min(lh * 0.22, 44) + 10);
       K.drawCar(th.car, cx, x, y, s, tm[1], t, vv, t * (2 + vv * 20));
     });
