@@ -181,7 +181,7 @@
         const x = A.x + col * (i + 0.5);
         O.candle(c, x, cakeTop + 2, w, 24 + it.p * maxH, it.col, it.v, t);
         if (it.fin) { c.fillStyle = '#ffd23f'; star(c, x, yF + A.h * 0.07, w * 0.6); c.fill(); }
-        label(c, it.label, x, cakeTop + 34, col * 0.94, clamp(col * 0.2, 13, 34), '#fff4e0', th.font);
+        label(c, it.label, x, cakeTop + 62, col * 0.94, clamp(col * 0.2, 13, 34), '#fff4e0', th.font);
       });
     },
     gender(c, A, S) {
@@ -311,7 +311,7 @@
       const topW = A.w * 0.08, botW = A.w * 0.98;
       c.fillStyle = Wd.road;
       c.beginPath(); c.moveTo(cx - topW / 2, hy); c.lineTo(cx + topW / 2, hy); c.lineTo(cx + botW / 2, by); c.lineTo(cx - botW / 2, by); c.fill();
-      const persp = (z) => z * z;
+      const persp = (z) => z * z * 0.55 + z * 0.45;
       // смуги дороги, що біжать
       c.fillStyle = Wd.edge;
       for (let k = 0; k < 14; k++) {
@@ -339,9 +339,9 @@
       for (let i = 0; i < 40; i++) for (let r = 0; r < 2; r++) { c.fillStyle = (i + r) % 2 ? Wd.edge : (key === 'gender' ? '#2b2340' : '#111'); c.fillRect(cx - fw / 2 + i * fw / 40, fy + r * sq, fw / 40 + 1, sq); }
       // гравці: від горизонту (старт) до глядача (фініш)
       const n = items.length || 1;
-      const arr = items.map((it, i) => ({ it, i })).sort((a, b) => a.it.p - b.it.p);
+      const arr = items.map((it, i) => ({ it, i })).sort((a, b) => (a.it.p + (1 - a.it.p) * (a.i % 3) * 0.07) - (b.it.p + (1 - b.it.p) * (b.i % 3) * 0.07));
       for (const { it, i } of arr) {
-        const z = 0.04 + it.p * 0.89, f = persp(z);
+        const z = 0.2 + it.p * 0.73 + (1 - it.p) * (i % 3) * 0.07, f = persp(z);
         const ww = topW + (botW - topW) * f, yy = hy + (by - hy) * f;
         const x = cx - ww / 2 + ww * (i + 0.5) / n;
         const s = Math.max(10, (A.h * 0.03 + f * A.h * 0.24) * Math.min(1, 3.2 / Math.sqrt(n)));
@@ -350,7 +350,7 @@
         fitFont(c, it.label, '700 $px ' + th.font + ', sans-serif', Math.max(60, ww / n * 1.6), px, 9);
         const tw = c.measureText(it.label).width;
         c.fillStyle = key === 'gender' || key === 'birthday' ? 'rgba(43,35,64,.78)' : 'rgba(0,0,0,.55)';
-        const ly = yy - s * (Wd.token === 'balloon' ? 1.55 : 1.05) - px * 1.2;
+        const ly = yy - s * (Wd.token === 'balloon' ? 1.55 : 1.05) - px * 1.2 - (n > 4 && i % 2 ? px * 1.4 : 0);
         c.fillRect(x - tw / 2 - 6, ly - 3, tw + 12, px * 1.25);
         c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(it.label, x, ly); c.textAlign = 'start';
       }
