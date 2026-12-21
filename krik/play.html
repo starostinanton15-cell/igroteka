@@ -342,7 +342,7 @@ function drawMyCar(t) {
   cc.clearRect(0, 0, r.width, r.height);
   const th = K.THEMES[st.th] || K.THEMES.classic;
   const pl = st.pl && st.pl[me.id];
-  const col = st.m === 'team' ? (th.teams[myTeam] || th.teams[0])[1] : th.cars[pl ? pl[0] : 0];
+  const col = st.m === 'team' ? (th.teams[myTeam] || [0, th.cars[myTeam]])[1] : th.cars[pl ? pl[0] : 0];
   spin += 0.02 + lvl * 0.5;
   const s = Math.min(r.width * 0.55, r.height * 1.1);
   K.drawCar(th.car, cc, r.width * 0.55 + Math.sin(t * 40) * lvl * 4, r.height * 0.95, s, col, t, lvl, spin);
