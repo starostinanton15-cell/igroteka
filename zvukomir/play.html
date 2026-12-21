@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0d1530">
+<title>Звукомір бажань</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fonts" rel="stylesheet" href="">
+<script src="lib/mqtt.min.js"></script>
+<script src="common.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));transition:background .5s;
+  --bg:#0d1530;--fg:#f3e6c4;--acc:#d9a441;--hot:#e2483d;--title:'Dela Gothic One',sans-serif;--body:'IBM Plex Mono',monospace;user-select:none;-webkit-user-select:none}
+.hidden{display:none!important}
+h1{font-family:var(--title);font-size:clamp(28px,9vw,46px);line-height:1.05}
+.sub{opacity:.7;font-size:16px;margin-top:10px;line-height:1.4}
+.btn{font:inherit;font-family:var(--title);font-size:22px;border:0;background:var(--acc);color:var(--bg);padding:20px 30px;border-radius:60px;margin-top:28px;width:100%;max-width:340px}
+input{font:inherit;font-family:var(--title);font-size:34px;text-align:center;letter-spacing:.2em;text-transform:uppercase;width:100%;max-width:300px;padding:14px;border:3px solid var(--fg);background:transparent;color:var(--fg);border-radius:12px;margin-top:22px}
+#wish{font-family:var(--title);font-size:clamp(24px,7.5vw,40px);line-height:1.1;margin:14px 0 8px;text-wrap:balance}
+.label{font-size:13px;letter-spacing:.25em;text-transform:uppercase;opacity:.6}
+#ring{position:relative;width:min(70vw,320px);height:min(70vw,320px);margin:26px auto 0;display:flex;align-items:center;justify-content:center}
+#ring .dot{position:absolute;inset:0;border-radius:50%;background:var(--acc);transform:scale(.2);transition:transform .08s linear,background .2s}
+#ring .rim{position:absolute;inset:0;border-radius:50%;border:3px dashed var(--fg);opacity:.35}
+#ring b{position:relative;font-family:var(--title);font-size:clamp(34px,11vw,56px);color:var(--bg)}
+#ring.hot .dot{background:var(--hot)}
+#mini{width:min(60vw,260px);height:10px;border-radius:10px;background:rgba(127,127,127,.25);margin:22px auto 0;overflow:hidden}
+#mini i{display:block;height:100%;width:0;background:var(--acc);transition:width .1s}
+.big{font-family:var(--title);font-size:clamp(60px,22vw,120px);line-height:1;color:var(--acc)}
+body[data-t=wd] #wish,body[data-t=wd] h1{font-style:italic;font-weight:500}
+body[data-t=wd] .btn{border-radius:0;background:var(--hot);color:#fbf6ec}
+body[data-t=gp] .btn,body[data-t=gp] #ring .dot{background:linear-gradient(135deg,#f28bb3,#6aa9f4);color:#fff}
+body[data-t=bd] #ring .rim{border-style:dotted;border-width:6px}
+</style>
+</head>
+<body>
+<div id="vCode" class="hidden">
+  <h1>Звукомір бажань</h1>
+  <p class="sub">Введіть код кімнати з екрана</p>
+  <input id="code" maxlength="6" autocomplete="off" autocapitalize="characters">
+  <button class="btn" id="codeGo">Увійти</button>
+</div>
+<div id="vConn"><h1>Підключаюсь…</h1><p class="sub" id="connSub"></p></div>
+<div id="vMic" class="hidden">
+  <h1>Ви в грі!</h1>
+  <p class="sub">Щоб ваш крик рахувався, дозвольте доступ до мікрофона. Звук нікуди не записується, передається лише рівень гучності.</p>
+  <button class="btn" id="micGo">🎤 Увімкнути мікрофон</button>
+  <p class="sub" id="micErr" style="color:var(--hot)"></p>
+</div>
+<div id="vPlay" class="hidden">
+  <div class="label" id="lbl"></div>
+  <div id="wish"></div>
+  <h1 id="msg"></h1>
+  <div id="ring" class="hidden"><div class="rim"></div><div class="dot"></div><b id="me">0</b></div>
+  <div id="mini"><i></i></div>
+  <p class="sub" id="hint">Перевірте: скажіть щось, смужка має рухатись</p>
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+$('fonts').href=ZV.FONTS_URL;
+var q=new URLSearchParams(location.search);
+var room=(q.get('r')||'').toUpperCase().replace(/[^A-Z0-9]/g,''),bIdx=+(q.get('b')||0)||0;
+var id=sessionStorage.getItem('zv_id');if(!id){id=ZV.rnd(12);sessionStorage.setItem('zv_id',id)}
+var client=null,mic=null,st={},wake=null;
+
+function view(v){['vCode','vConn','vMic','vPlay'].forEach(function(x){$(x).classList.toggle('hidden',x!==v)})}
+if(!room){view('vCode')}else start();
+$('codeGo').onclick=function(){room=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(room.length>=4){bIdx=0;view('vConn');start()}};
+
+function start(){
+  ZV.connect(bIdx,function(err,c){
+    if(err){$('connSub').textContent='Немає зв\'язку. Перевірте інтернет і відскануйте QR ще раз.';return}
+    client=c;
+    c.subscribe(ZV.TOPIC_ROOT+room+'/state');
+    c.on('message',function(t,b){try{st=JSON.parse(b.toString())||{}}catch(e){return}render()});
+    send({hi:1});
+    setInterval(function(){send({})},5000);
+    view('vMic');
+  });
+}
+function send(o){if(!client)return;o.id=id;client.publish(ZV.TOPIC_ROOT+room+'/p',JSON.stringify(o),{qos:0})}
+
+$('micGo').onclick=function(){
+  mic=new ZV.Mic();
+  mic.start().then(function(){view('vPlay');render();loop();keepAwake()})
+    .catch(function(){$('micErr').textContent='Мікрофон заблоковано. Дозвольте його в налаштуваннях браузера для цього сайту й оновіть сторінку.'});
+};
+function keepAwake(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wake=w}).catch(function(){})}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&mic)keepAwake()});
+
+function theme(t){
+  var T=ZV.THEMES[t];if(!T)return;document.body.dataset.t=t;
+  var s=document.body.style;s.setProperty('--bg',T.bg);s.setProperty('--fg',T.fg);s.setProperty('--acc',T.acc);s.setProperty('--hot',T.hot);
+  s.setProperty('--title',T.font);s.setProperty('--body',T.body);
+  document.querySelector('meta[name=theme-color]').content=T.bg;
+}
+function render(){
+  if(st.t)theme(st.t);
+  if(!mic)return;
+  var ph=st.phase,w=$('wish'),m=$('msg'),l=$('lbl');
+  var shouting=ph==='shout';
+  $('ring').classList.toggle('hidden',!shouting&&ph!=='count');
+  $('mini').classList.toggle('hidden',shouting||ph==='count');
+  $('hint').classList.toggle('hidden',!(ph==='lobby'||ph==='setup'||!ph));
+  l.textContent=st.total&&st.wish?'Бажання '+(st.idx+1)+' / '+st.total:'';
+  w.textContent=st.wish||'';
+  if(!ph||ph==='setup'){m.textContent='Ведучий налаштовує гру…'}
+  else if(ph==='lobby'){m.textContent='Ви в грі! Дивіться на екран'}
+  else if(ph==='ready'){m.textContent='Готуйтеся кричати!'}
+  else if(ph==='count'){m.textContent='Вдихніть…'}
+  else if(ph==='shout'){m.textContent='КРИЧІТЬ!'}
+  else if(ph==='result'){m.innerHTML='';m.appendChild(document.createTextNode('Зал видав'));var b=document.createElement('div');b.className='big';b.textContent=(st.score||0)+'%';m.appendChild(b)}
+  else if(ph==='end'){l.textContent='Перемогло бажання';w.textContent=st.win||'';m.innerHTML='';var b2=document.createElement('div');b2.className='big';b2.textContent=(st.score||0)+'%';m.appendChild(b2)}
+  if(navigator.vibrate&&ph==='shout'&&!render.vib){navigator.vibrate(200);render.vib=1}
+  if(ph!=='shout')render.vib=0;
+}
+var lastSend=0,peak=0;
+function loop(){
+  var v=mic.read(),now=performance.now();
+  var dot=document.querySelector('#ring .dot');dot.style.transform='scale('+(.2+v*.8)+')';
+  $('ring').classList.toggle('hot',v>.8);
+  $('me').textContent=Math.round(v*100);
+  document.querySelector('#mini i').style.width=Math.round(v*100)+'%';
+  if(st.phase==='shout'){peak=Math.max(peak,v);if(now-lastSend>200){send({l:Math.round(Math.max(v,peak*.85)*100),r:st.rid});peak=0;lastSend=now}}
+  requestAnimationFrame(loop);
+}
+})();
+</script>
+</body>
+</html>
