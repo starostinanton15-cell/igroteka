@@ -17,3 +17,4 @@ button{font:inherit;cursor:pointer;border:0}
 #toast{position:fixed;left:50%;top:24px;transform:translate(-50%,-90px);background:#141418;color:#fff;font:700 18px Inter;padding:14px 22px;transition:transform .25s;z-index:20}#toast.on{transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #bar{flex-wrap:wrap;padding:0 60px}
+.pt #bar{bottom:60px;padding:0 40px}.pt .b2{font-size:34px;padding:26px 32px}
