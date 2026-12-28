@@ -1,21 +1,24 @@
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ігротека</title>
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
-<style>
-body{margin:0;background:#1f1f21;color:#f4f1ea;font:17px/1.5 "Golos Text",system-ui,sans-serif;padding:40px 20px}
-main{max-width:900px;margin:auto}
-h1{font:400 48px/1.05 "Russo One",sans-serif;margin:0 0 24px}
-a{display:block;background:#ffd400;color:#1f1f21;text-decoration:none;border-radius:16px;padding:22px 24px;margin:0 0 12px;font:400 26px "Russo One",sans-serif}
-a small{display:block;font:15px "Golos Text",sans-serif;opacity:.8;margin-top:4px}
-</style>
-</head>
-<body><main>
-<h1>Ігротека</h1>
-<a href="krik/">Гонки на крик<small>Гості кричать у телефони, машинки мчать до фінішу. Екран ведучого.</small></a>
-<a href="zvukomir/">Звукомір бажань<small>Ведучий показує бажання, зал кричить у телефони, звукомір рахує відсотки. В кінці підсумок: яке бажання перемогло.</small></a>
-</main></body>
-</html>
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ігротека: 29 ігор для свят</title><meta name="description" content="Ігри для великого екрана й телефонів гостей: весілля, корпоративи, дні народження."><link rel="stylesheet" href="lib/fonts.css"><style>
+:root{--w:#dcd8e8;--k:#17141f}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--w);color:var(--k);font:500 18px/1.45 Inter,sans-serif}
+header{max-width:1240px;margin:0 auto;padding:44px 24px 26px;display:grid;grid-template-columns:1.5fr 1fr;gap:30px;align-items:end}h1{font:900 clamp(48px,10.5vw,150px)/.86 Unbounded;letter-spacing:-.055em;margin:0 0 0 -.05em}header p{margin:0;font-size:20px;max-width:34ch}
+nav{max-width:1240px;margin:0 auto;padding:0 24px 24px;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline}nav button{font:700 17px Inter;background:none;border:0;border-bottom:4px solid transparent;color:inherit;padding:8px 0;cursor:pointer}nav button[aria-pressed=true]{border-color:var(--k)}
+#s{max-width:1240px;margin:0 auto;padding:0 24px 70px;list-style:none}
+/* Коробки з іграми стоять стосом, кожна трохи зсунута, як на справжній полиці */
+.g{--x:0px;margin:0 0 3px;transform:translateX(var(--x));transition:transform .25s}.g[open],.g:hover{transform:none}
+summary{display:grid;grid-template-columns:1fr auto 118px;gap:20px;align-items:center;list-style:none;cursor:pointer;background:var(--b);color:var(--i);min-height:74px;padding:8px 26px;box-shadow:inset 0 5px 0 #ffffff2e,inset 0 -7px 0 #00000026,0 3px 0 #0000001f}summary::-webkit-details-marker{display:none}
+.t{font:900 clamp(25px,3.7vw,44px)/1.1 var(--f),Inter;overflow-wrap:anywhere}.tag{font-weight:700;font-size:16px}.who{font-weight:600;font-size:15px;text-align:right}
+.in{background:var(--b);color:var(--i);display:grid;grid-template-columns:1.25fr 1fr;gap:34px;padding:22px 26px 34px;box-shadow:inset 0 -9px 0 #00000026}.in img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#0003}.in h3{font:800 25px/1.25 Inter;margin:0 0 14px}.in ol{margin:0 0 20px;padding-left:22px}.in li{margin:0 0 7px}
+.a{display:inline-block;font:800 18px Inter;padding:15px 24px;background:var(--i);color:var(--b);text-decoration:none;margin:0 8px 8px 0}.a.l{background:none;color:var(--i);box-shadow:inset 0 0 0 2px}:focus-visible{outline:4px solid #2f6bff;outline-offset:3px}
+footer{background:var(--k);color:#fff}footer>div{max-width:1240px;margin:0 auto;padding:44px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:34px}footer h2{font:800 22px Inter;margin:0 0 8px}footer p{margin:0 0 12px;color:#cfcad9}footer a{color:#fff;font-weight:700}
+.client .host{display:none!important}
+@media(max-width:760px){header,.in,footer>div{grid-template-columns:1fr}summary{grid-template-columns:1fr auto;min-height:64px;padding:8px 16px}.who{display:none}.tag{font-size:13px;max-width:100px;text-align:right}.g{transform:none}.in{padding:16px 16px 28px;gap:18px}nav{gap:2px 18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body><header><h1>Ігро&shy;тека</h1><p>29 ігор для великого екрана. Гості грають зі своїх телефонів, без застосунків і реєстрації: сканують код, і вже в грі.</p></header><nav id="n" aria-label="Види ігор"></nav><main id="s"></main>
+<footer class="host"><div><section><h2>Як запустити</h2><p>Підключи ноутбук до екрана, відкрий гру, натисни «Повний екран». Кнопки ховаються, щойно відпустиш мишку. Пробіл це головна кнопка.</p></section><section><h2>Пульт</h2><p>У грі відкрий меню вгорі, «Пульт», і скануй код своїм телефоном. Звідти зручно керувати й перевіряти повідомлення гостей.</p></section><section><h2>Для підготовки</h2><p><a href="anketa.html">Анкета для клієнта</a><br><a href="taiming.html">Таймінг події</a><br><a href="index.html?client=1">Каталог для клієнта, без кнопок запуску</a><br><a href="zvukomir/">Звукомір бажань, стара гра</a></p></section></div></footer>
+<script src="lib/catalog.js"></script><script>
+const S=document.getElementById('s'),N=document.getElementById('n'),cl=new URLSearchParams(location.search).has('client');if(cl)document.body.classList.add('client');
+S.innerHTML=CATALOG.map((g,i)=>`<details class="g" id="${g.id}" data-c="${g.cat}" name="g" style="--b:${g.bg};--i:${g.ink};--f:'${g.f}';--x:${[0,16,-6,26,8,-12,20][i%7]}px"><summary><span class="t">${g.n}</span><span class="tag">${g.tag}</span><span class="who">${g.who}</span></summary><div class="in"><img loading="lazy" src="img/${g.id}.jpg" alt="Екран гри «${g.n}»"><div><h3>${g.d}</h3><ol>${g.how.map(h=>`<li>${h}</li>`).join('')}</ol><p>Гравців: ${g.who}. Час: ${g.time}.</p><div class="host"><a class="a" href="play.html?g=${g.id}">Відкрити гру</a>${/без телефонів|візит/.test(g.tag)?'':`<a class="a l" href="play.html?g=${g.id}&bots=12">Подивитись із тестовими гравцями</a>`}</div></div></div></details>`).join('');
+const C=['Усі',...new Set(CATALOG.map(g=>g.cat))];N.innerHTML=C.map((c,i)=>`<button aria-pressed="${!i}">${c} ${i?CATALOG.filter(g=>g.cat===c).length:CATALOG.length}</button>`).join('');
+N.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=C[[...N.children].indexOf(b)];[...N.children].forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.g').forEach(g=>g.hidden=k!=='Усі'&&g.dataset.c!==k)};
+if(location.hash){const g=document.getElementById(location.hash.slice(1));if(g){g.open=true;g.scrollIntoView()}}
+</script></body></html>
