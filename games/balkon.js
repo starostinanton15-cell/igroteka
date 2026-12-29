@@ -1,6 +1,6 @@
 /* Балкон на балкон: дві команди, перетягування мотузки або бій подушками */
 IG.game({
-  id: 'balkon', name: 'Балкон на балкон', min: 2, startLabel: 'До бою',
+  id: 'balkon', name: 'Балкон на балкон', min: 2, startLabel: 'Старт',
   theme: { bg: '#ff9d5c', ink: '#1d2b53', btn: '#1d2b53', bi: '#ffe9c9', acc: '#e4002b', font: 'Days One', css: `.b{font-family:'Days One';padding:28px 60px;box-shadow:10px 10px 0 #e4002b}`, pcss: `body{background:linear-gradient(#ffd08a,#ff9d5c 60%,#e8706a)}.b,.tap{box-shadow:8px 8px 0 #e4002b}` },
   join: { selfie: 'opt', go: 'На балкон' },
   settings: [
@@ -36,7 +36,7 @@ IG.game({
       lobbyView: () => ({ t: 'msg', h: 'Бери подушку' }),
       join(p, fresh) { if (p.team == null || fresh && p.team > 1) p.team = T(0).length - (p.team === 0 ? 1 : 0) <= T(1).length ? 0 : 1; if (H.phase === 'lobby') H.to(p, pickV(p)); else if (H.phase === 'go') view(p); },
       lobby() { H.after(20, () => H.list().forEach(p => H.to(p, pickV(p)))); wins = [0, 0]; },
-      lobbyControls: () => [{ id: 'start', l: 'До бою', main: 1 }, { id: 'bal', l: 'Порівну' }],
+      lobbyControls: () => [{ id: 'start', l: 'Старт', main: 1 }, { id: 'bal', l: 'Порівну' }],
       input(p, m) { if (H.phase === 'lobby' && (m.a === 0 || m.a === 1)) { p.team = m.a; X.click(); } },
       press(id) { if (id === 'start') { if (!T(0).length || !T(1).length) this.bal(); start(); } if (id === 'bal') this.bal(); },
       bal() { IG.shuffle(H.list()).forEach((p, i) => { p.team = i % 2; if (H.phase === 'lobby') H.to(p, pickV(p)); }); },
@@ -52,7 +52,7 @@ IG.game({
         for (const i of [0, 1]) { const L = T(i), sl = slots(i); sl.forEach(([x, y], k) => { const p = L[k]; if (p) { const j = ph === 'go' ? Math.abs(Math.sin(t * 9 + k)) * 12 : Math.sin(t * 2 + k) * 3; c.save(); c.beginPath(); c.rect(x - 66, y - 100, 132, 142); c.clip(); D.face(c, p, x, y - 4 - j, 44); c.restore(); } D.box(c, x - 74, y + 30, 148, 42, 0, k % 2 ? C[i] : '#fff7e6', '#1d2b53', 5); if (p) D.text(c, p.name, x, y + 52, 25, k % 2 ? '#fff' : '#1d2b53', F, { max: 136, w: 400 }); }); if (L.length > 15) { D.box(c, i ? 1360 : 240, 1046, 320, 40, 0, '#1d2b53'); D.text(c, `і ще ${L.length - 15} у вікнах`, i ? 1520 : 400, 1067, 26, '#ffe9c9', F, { w: 400 }); } D.at(c, i ? 1600 : 320, 72, i ? .03 : -.03, 1, () => { D.box(c, -240, -46, 480, 92, 0, C[i], '#1d2b53', 7); D.text(c, nm(i).toUpperCase(), 0, 4, 60, '#fff', F, { max: 440 }); }); }
         const my = ph === 'lobby' ? 800 : 420, cx = 960 + pos * 260;
         if (ph === 'lobby') {
-          D.text(c, 'БАЛКОН', 960, 120, 118, '#1d2b53', F, { max: 680 }); D.text(c, 'НА БАЛКОН', 960, 235, 104, '#e4002b', F, { max: 680 }); D.box(c, 752, 318, 416, 416, 0, '#1d2b53'); H.qr(c, 770, 336, 380, '#1d2b53', '#fff7e6'); D.para(c, 'Скануй код і займай балкон. Перетягнемо сусідів на свій бік.', 960, 850, 34, 560, '#1d2b53', 'Inter', { w: 800 });
+          D.text(c, 'БАЛКОН', 960, 110, 142, '#1d2b53', F, { max: 670 }); D.text(c, 'НА БАЛКОН', 960, 236, 116, '#e4002b', F, { max: 670 }); D.box(c, 660, 326, 600, 600, 0, '#fff7e6', '#1d2b53', 14); H.qr(c, 684, 350, 552, '#1d2b53', '#fff7e6');
         } else {
           D.box(c, 850, 28, 220, 120, 0, '#1d2b53'); D.text(c, ph === 'go' ? Math.ceil(H.left) : `${wins[0]}:${wins[1]}`, 960, 92, 92, '#ffe9c9', F);
           if (S.mode === 'rope') {
