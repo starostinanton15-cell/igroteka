@@ -15,14 +15,11 @@ IG.game({
     for (const k of ['papir', ...[...T, ...L, ...Object.values(F).flat()].map(q => q[0])]) { im[k] = new Image(); im[k].src = `games/mem/${k}.${k === 'papir' ? 'jpg' : 'webp'}`; }
     // --- папір: рваний край, газетне фото, літери-вирізки ---
     const torn = (g, x, y, w, h, R, j) => { g.beginPath(); const P = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map(p => [p[0] + (R() - .5) * j * 4, p[1] + (R() - .5) * j * 4]); P.forEach((p, i) => { const q = P[(i + 1) % 4], n = 26; for (let k = 0; k < n; k++) g.lineTo(p[0] + (q[0] - p[0]) * k / n + (R() - .5) * j, p[1] + (q[1] - p[1]) * k / n + (R() - .5) * j); }); g.closePath(); };
-    // Будь-яке фото стає вирізкою з чорно-білого журналу
+    // Будь-яке фото стає вирізкою з рваним краєм, кольори лишаються справжні
     const clip = (src, w, h, seed, fit) => {
       const iw = src.naturalWidth || src.width, ih = src.naturalHeight || src.height; if (fit) { const k = Math.min(w / iw, h / ih); w = Math.round(iw * k); h = Math.round(ih * k); }
-      const p = document.createElement('canvas'); p.width = w; p.height = h; const a = p.getContext('2d', { willReadFrequently: true }); a.fillStyle = '#fff'; a.fillRect(0, 0, w, h); D.cover(a, src, 0, 0, w, h);
-      const d = a.getImageData(0, 0, w, h), q = d.data, hs = new Uint32Array(256); for (let i = 0; i < q.length; i += 4) hs[q[i] = q[i] * .3 + q[i + 1] * .59 + q[i + 2] * .11 | 0]++;
-      let lo = 0, hi = 255, s = 0; const cut = w * h * .015; while (lo < 120 && (s += hs[lo]) < cut) lo++; s = 0; while (hi > 135 && (s += hs[hi]) < cut) hi--;
-      for (let i = 0, n = 0; i < q.length; i += 4, n++) { const x = n % w, y = n / w | 0, dot = Math.sin((x + y) * .9) * Math.sin((x - y) * .9); let v = Math.max(0, Math.min(1, (q[i] - lo) / (hi - lo))); v = Math.max(0, Math.min(1, v + dot * .16 * (1 - Math.abs(v - .5)))); q[i] = 25 + v * 212; q[i + 1] = 21 + v * 204; q[i + 2] = 18 + v * 178; }
-      a.putImageData(d, 0, 0); const m = 34, k = document.createElement('canvas'); k.width = w + m * 2; k.height = h + m * 2; const g = k.getContext('2d'); let R = D.rnd(seed); g.shadowColor = 'rgba(60,0,0,.5)'; g.shadowBlur = 12; g.shadowOffsetY = 8; torn(g, m - 9, m - 9, w + 18, h + 18, R, 5); g.fillStyle = CR; g.fill(); g.shadowColor = 'transparent'; g.save(); torn(g, m + 3, m + 3, w - 6, h - 6, R, 3); g.clip(); g.drawImage(p, m, m); g.restore(); return k;
+      const p = document.createElement('canvas'); p.width = w; p.height = h; const a = p.getContext('2d'); a.fillStyle = '#fff'; a.fillRect(0, 0, w, h); D.cover(a, src, 0, 0, w, h);
+      const m = 34, k = document.createElement('canvas'); k.width = w + m * 2; k.height = h + m * 2; const g = k.getContext('2d'); let R = D.rnd(seed); g.shadowColor = 'rgba(60,0,0,.5)'; g.shadowBlur = 12; g.shadowOffsetY = 8; torn(g, m - 9, m - 9, w + 18, h + 18, R, 5); g.fillStyle = CR; g.fill(); g.shadowColor = 'transparent'; g.save(); torn(g, m + 3, m + 3, w - 6, h - 6, R, 3); g.clip(); g.drawImage(p, m, m); g.restore(); return k;
     };
     const memo = new Map(), word = (s, z, max) => {
       s = String(s); const id = [s, z, max].join('|'); if (memo.has(id)) return memo.get(id); if (memo.size > 60) memo.clear(); const R = D.rnd([...s].reduce((a, x) => a * 31 + x.charCodeAt(0) >>> 0, 7)), k = document.createElement('canvas'); let g = k.getContext('2d');
