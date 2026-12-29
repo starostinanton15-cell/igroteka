@@ -16,7 +16,7 @@ const CATS = [...new Set(G.map(g => g.cat))];
 const menu = () => kb([[cb('Усі ігри', 'cats')], [cb('Підібрати гру', 'pick')], [url('Анкета для клієнта', 'anketa.html'), url('Таймінг події', 'taiming.html')], [cb('Мої події', 'ev')], [url('Каталог для клієнта', 'index.html?client=1')]]);
 const cats = () => kb([...CATS.map((c, i) => [cb(`${c} (${G.filter(g => g.cat === c).length})`, 'c' + i)]), [cb('До меню', 'menu')]]);
 const list = (L, back) => kb([...L.map(g => [cb(`${g.n}: ${g.tag}`, 'g' + g.id)]), [cb('Назад', back)]]);
-const PICK = { young: ['Молодь і танці', ['gonka', 'balkon', 'klats', 'budka', 'kino', 'navpaky', 'avtomat']], wed: ['Весілля', ['shchitky', 'vaha', 'servant', 'skrynky', 'yalynka', 'doshka', 'pinbol', 'lift']], corp: ['Корпоратив', ['konvert', 'gonka', 'balkon', 'lift', 'sad', 'kylym', 'ruky', 'efir']], fam: ['Родина, різний вік', ['liudy', 'holod', 'tramvai', 'muzei', 'bliashanky', 'rik']], kid: ['Діти', ['lag', 'mykolai', 'holod', 'budka', 'shchyt']] };
+const PICK = { young: ['Молодь і танці', ['gonka', 'balkon', 'klats', 'budka', 'kino', 'navpaky', 'avtomat']], wed: ['Весілля', ['holovnyi', 'vaha', 'servant', 'skrynky', 'yalynka', 'doshka', 'pinbol', 'lift']], corp: ['Корпоратив', ['konvert', 'gonka', 'balkon', 'lift', 'sad', 'kylym', 'ruky', 'efir']], fam: ['Родина, різний вік', ['liudy', 'holod', 'tramvai', 'muzei', 'bliashanky', 'rik']], kid: ['Діти', ['lag', 'mykolai', 'holod', 'budka', 'shchyt']] };
 const HELP = 'Це ігротека для ведучих: 30 ігор для великого екрана, у які гості грають зі своїх телефонів.\n\nОбери гру, відкрий посилання на ноутбуці біля екрана, а гості сканують код.';
 
 async function card(id, gid) {
