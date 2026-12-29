@@ -23,7 +23,7 @@ async function card(id, gid) {
   const g = G.find(x => x.id === gid); if (!g) return;
   const cap = `<b>${esc(g.n)}</b>\n${esc(g.d)}\n\n${g.how.map((h, i) => `${i + 1}. ${esc(h)}`).join('\n')}\n\nГравців: ${esc(g.who)}\nЧас: ${esc(g.time)}`;
   const rows = [[url('Відкрити гру', `play.html?g=${g.id}`)], ...(/без телефонів|візит/.test(g.tag) ? [] : [[url('З тестовими гравцями', `play.html?g=${g.id}&bots=12`)]]), [cb('Інші ігри', 'c' + CATS.indexOf(g.cat)), cb('До меню', 'menu')]];
-  try { await tg('sendPhoto', { chat_id: id, photo: SITE + `img/${g.id}.jpg`, caption: cap, parse_mode: 'HTML', ...kb(rows) }); } catch (e) { await send(id, cap, kb(rows)); }
+  try { await tg('sendPhoto', { chat_id: id, photo: SITE + `img/c/${g.id}.jpg`, caption: cap, parse_mode: 'HTML', ...kb(rows) }); } catch (e) { await send(id, cap, kb(rows)); }
 }
 // --- події з нагадуваннями: за тиждень, за день і в день події ---
 const today = (add = 0) => new Date(Date.now() + add * 864e5).toLocaleDateString('sv', { timeZone: TZ });
