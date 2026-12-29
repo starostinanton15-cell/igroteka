@@ -5,18 +5,18 @@ IG.game({
     css: `.b{border-radius:22px;font:400 52px/1 Lobster;padding:20px 46px 26px;background:linear-gradient(#ffd27a,#f0a21c);box-shadow:0 8px 0 #9c5a06}.b:active{transform:translateY(6px);box-shadow:0 2px 0 #9c5a06}.b2{border-radius:18px;font:700 30px/1 Philosopher;background:rgba(3,26,12,.75);color:#fff6e4}[data-phase=lobby] #bar{left:412px;right:auto;bottom:84px;padding:0}`,
     pcss: `body{background:radial-gradient(circle at 50% 0,#0d5227,#04240f 70%);font-size:21px}h1{font:400 clamp(32px,9.5vw,46px)/1.1 Lobster}.tt{font:400 clamp(58px,18vw,88px)/.95 Lobster;color:#fff6e4}.b{border-radius:18px;font:400 32px/1 Lobster;background:linear-gradient(#ffd27a,#f0a21c);box-shadow:0 6px 0 #9c5a06}.o{border-radius:26px;font:400 44px/1 Lobster}.v-choice .o{padding:52px 14px 58px;border:3px solid #f0a21c}input{border-radius:16px;border:0}` },
   join: { go: 'Я в залі' },
-  settings: [{ k: 'a', t: 'txt', l: 'Як звати нареченого', d: 'Він', max: 14 }, { k: 'b', t: 'txt', l: 'Як звати наречену', d: 'Вона', max: 14 }, { k: 'ai', t: 'img', l: 'Фото нареченого, якщо є', d: '' }, { k: 'bi', t: 'img', l: 'Фото нареченої, якщо є', d: '' }, { k: 'sec', t: 'num', l: 'Секунд на питання', d: 15, min: 5, max: 60 },
+  settings: [{ k: 'a', t: 'txt', l: 'Як звати нареченого', d: 'Він', max: 14 }, { k: 'b', t: 'txt', l: 'Як звати наречену', d: 'Вона', max: 14 }, { k: 'gt', t: 'pics', l: 'Наречений', d: '1', o: ['1', '2', '3', '4'].map(i => [i, `games/holovnyi/g${i}-w.webp`]) }, { k: 'bt', t: 'pics', l: 'Наречена', d: '1', o: ['1', '2', '3', '4'].map(i => [i, `games/holovnyi/b${i}-w.webp`]) }, { k: 'ai', t: 'img', l: 'Фото нареченого, якщо є', d: '' }, { k: 'bi', t: 'img', l: 'Фото нареченої, якщо є', d: '' }, { k: 'sec', t: 'num', l: 'Секунд на питання', d: 15, min: 5, max: 60 },
     { k: 'q', t: 'area', l: 'Питання, по одному в рядку, до 15', rows: 11, d: ['Хто першим мириться після сварки?', 'Хто довше збирається з дому?', 'Хто засинає на початку фільму?', 'Хто частіше каже «я ж казав»?', 'Хто краще готує?', 'Хто командує у відпустці?', 'Хто витрачає більше грошей?', 'Хто першим сказав «кохаю»?', 'Хто тримає пульт від телевізора?', 'Хто завжди має останнє слово?'] }],
   make(H) {
     const D = IG.D, X = IG.sfx, F = 'Lobster', HON = '#f0a21c', DRUM = 1.5, UP = .28;
     let n = -1, v = [0, 0], w = -1, log = [], drops = [], hit = 0;
     const Q = () => H.S.q.slice(0, 15), nm = i => (i ? H.S.b : H.S.a) || (i ? 'Вона' : 'Він'), pct = i => { const s = v[0] + v[1]; if (!s) return 50; const a = Math.round(100 * v[0] / s); return i ? 100 - a : a; };
-    // --- картинки: порожній торт і фігурки з м'якими краями, щоб хитались окремо від торта ---
-    const im = {}, sp = {}; for (const k of ['lobi', 'tort', 'oboe', 'vona', 'vin']) { const q = im[k] = new Image(); q.src = `games/holovnyi/${k}.jpg`; }
-    const CUT = { oboe: ['oboe', 640, 270, 700, 740], vona: ['vona', 846, 290, 444, 720], vin: ['vin', 680, 250, 410, 760], kv: ['vona', 380, 560, 478, 420], kn: ['vin', 1070, 470, 600, 540] };
-    const cut = k => { if (sp[k]) return sp[k]; const [s, x, y, a, b] = CUT[k]; if (!im[s].complete || !im[s].naturalWidth) return null; const q = document.createElement('canvas'); q.width = a; q.height = b; const g = q.getContext('2d'); g.drawImage(im[s], x, y, a, b, 0, 0, a, b); g.globalCompositeOperation = 'destination-in'; for (const [X0, Y0, X1, Y1] of [[0, 0, a, 0], [0, 0, 0, b]]) { const z = g.createLinearGradient(X0, Y0, X1, Y1), e = 18 / (X1 || Y1); z.addColorStop(0, 'transparent'); z.addColorStop(e, '#000'); z.addColorStop(1 - e, '#000'); z.addColorStop(1, 'transparent'); g.fillStyle = z; g.fillRect(0, 0, a, b); } return sp[k] = q; };
-    // Фігурка стоїть на торті й гнеться від низу: sk нахил, z стиск
-    const fig = (c, k, sk = 0, z = 1, up = 0) => { const q = cut(k); if (!q) return; const [, x, y, a, b] = CUT[k]; c.save(); c.translate(x + a / 2, y + b - 30 - up); c.transform(1, 0, -sk, z, 0, 0); c.drawImage(q, -a / 2, -b + 30); c.restore(); };
+    // --- картинки: порожній торт і фігурки; s стоїть, w переміг, k у кремі ---
+    const im = {}; for (const k of ['lobi', 'tort']) { const q = im[k] = new Image(); q.src = `games/holovnyi/${k}.jpg`; }
+    const who = i => (i ? 'b' : 'g') + ((i ? H.S.bt : H.S.gt) || '1'), pose = (i, k) => { const id = `${who(i)}-${k}`; if (!im[id]) { im[id] = new Image(); im[id].src = `games/holovnyi/${id}.webp`; } return im[id]; }, load = () => [0, 1].forEach(i => ['s', 'w', 'k'].forEach(k => pose(i, k)));
+    // Фігурка стоїть на торті й гнеться від низу: x середина ніг, sk нахил, z стиск
+    const fig = (c, i, k, x, sk = 0, z = 1, up = 0) => { const q = pose(i, k); if (!q.naturalWidth) return; const S = k === 'k' ? .98 : .93, w = q.width * S, h = q.height * S, y = k === 'k' ? 990 : 968; if (k !== 'k') { c.save(); c.translate(x, y - 8); c.scale(1, .13); const g = c.createRadialGradient(0, 0, 0, 0, 0, w * .55); g.addColorStop(0, `rgba(96,52,8,${up ? .3 : .5})`); g.addColorStop(1, 'rgba(96,52,8,0)'); c.fillStyle = g; c.fillRect(-w, -w, 2 * w, 2 * w); c.restore(); } c.save(); c.translate(x, y - up); c.transform(1, 0, -sk, z, 0, 0); c.drawImage(q, -w / 2, -h, w, h); c.restore(); };
+    load();
     // --- літери з крему на меду, кожен напис малюється один раз ---
     const memo = new Map(), icing = (s, z, max, lines = 1) => {
       const id = [s, z, max, lines].join('|'); let k = memo.get(id); if (k) return k; if (memo.size > 80) memo.clear(); k = document.createElement('canvas'); let g = k.getContext('2d'), L;
@@ -43,7 +43,7 @@ IG.game({
     const head = () => w < 0 ? 'Головні обоє!' : w ? `Головна ${nm(1)}!` : `Головний ${nm(0)}!`;
     return {
       bg(c) { D.fill(c, '#04240f'); }, lobbyControls: go,
-      lobby() { n = -1; log = []; drops = []; }, press(id) { if (id === 'start') { if (!Q().length) return H.toast('Додай питання в налаштуваннях'); n = -1; log = []; next(); } if (id === 'open') open(); if (id === 'next') next(); },
+      settings() { load(); }, lobby() { n = -1; log = []; drops = []; }, press(id) { if (id === 'start') { if (!Q().length) return H.toast('Додай питання в налаштуваннях'); n = -1; log = []; next(); } if (id === 'open') open(); if (id === 'next') next(); },
       join(p) { if (H.phase === 'lobby') H.controls(go()); if (H.phase === 'q') H.to(p, ask()); }, leave() { if (H.phase === 'lobby') H.controls(go()); },
       input(p, m) { if (H.phase === 'q' && p.a == null && (m.a === 0 || m.a === 1)) { p.a = m.a; v[m.a]++; X.pop(); if (H.list().every(q => q.a != null)) H.after(500, open); } },
       draw(c, t, dt) {
@@ -51,9 +51,11 @@ IG.game({
         if (ph === 'lobby') { pic('lobi'); H.qr(c, 88, 678, 276, '#1c1206', '#f4f1ee'); const k = H.n(); if (k) { say(c, String(k), 490, 745, 120, 200); say(c, IG.plural(k, 'гість', 'гості', 'гостей'), 490, 838, 50, 220); } return; }
         pic('tort');
         if (ph === 'q' || (ph === 'a' && (!hit || w < 0))) {
-          const r = ph === 'a' && !hit ? 1 + Math.min(1, u / DRUM) * 2.2 : H.left < 5 && ph === 'q' ? 1.5 : 1, f = ph === 'a' && !hit ? 15 : 3.2; fig(c, 'oboe', Math.sin(t * f) * .022 * r + Math.sin(t * f * .43) * .014 * r, 1 + Math.sin(t * f * 2) * .006 * r);
-        } else if (ph === 'a') { const q = t - H.t0 - DRUM - UP, b = Math.max(0, Math.sin(t * 7)); fig(c, w ? 'kv' : 'kn', Math.sin(t * (w ? 13 : 6)) * (w ? .05 : .025), D.out(Math.min(1, .3 + q * 1.2))); fig(c, w ? 'vona' : 'vin', Math.sin(t * 3.5) * .02, 1 + b * .035); }
-        else if (ph === 'fin') { const b = Math.max(0, Math.sin(t * 6)); fig(c, w < 0 ? 'oboe' : w ? 'vona' : 'vin', Math.sin(t * 3) * .02, 1 + b * .03); }
+          // Стоять ніс до носа; поки б'ють барабани, пхають одне одного дедалі дужче
+          const sh = ph === 'a' && !hit, r = sh ? 1 + Math.min(1, u / DRUM) * 1.6 : H.left < 5 && ph === 'q' ? 1.5 : 1, f = sh ? 13 : 3, b = Math.sin(t * f) * r, hop = i => Math.max(0, Math.sin(t * f + i * 2)) * (sh ? 14 : 0);
+          fig(c, 0, 's', 790 + b * 9 + (sh ? 30 : 0), -.02 - b * .022, 1 + Math.sin(t * f * 2) * .006 * r, hop(0)); fig(c, 1, 's', 1140 + b * 9 - (sh ? 30 : 0), .02 - b * .022, 1 + Math.sin(t * f * 2 + 1) * .006 * r, hop(1));
+        } else if (ph === 'a') { const q = t - H.t0 - DRUM - UP, l = 1 - w; fig(c, l, 'k', l ? 1300 : 620, Math.sin(t * 9) * .03, D.out(Math.min(1, .3 + q * 1.2))); fig(c, w, 'w', w ? 1090 : 835, Math.sin(t * 3.5) * .025, 1, Math.max(0, Math.sin(t * 7)) * 20); }
+        else if (ph === 'fin') { const b = Math.max(0, Math.sin(t * 6)) * 20; if (w < 0) { fig(c, 0, 'w', 780, Math.sin(t * 3) * .02, 1, b); fig(c, 1, 'w', 1140, -Math.sin(t * 3) * .02, 1, 20 - b); } else fig(c, w, 'w', 960, Math.sin(t * 3) * .025, 1, b); }
         if (ph === 'fin') {
           say(c, head(), 960, 130, 170, 1800, { k: D.out(Math.min(1, u * 1.3)) });
           [0, 1].forEach(i => { const L = log.filter(l => l[3] === i), x = i ? 1590 : 330, ph = H.img(i ? H.S.bi : H.S.ai), h = Math.min(92, 560 / Math.max(1, L.length)); say(c, nm(i), x, 300, 84, 520); L.forEach((l, j) => { const a = Math.min(1, Math.max(0, (u - .5 - j * .18) * 3)); if (a <= 0) return; c.globalAlpha = a; D.text(c, l[0].replace(/^Хто /, '').replace(/\?$/, ''), x, 400 + j * h, Math.min(40, h * .52), '#fff6e4', 'Philosopher', { w: 700, max: 560 }); c.globalAlpha = 1; }); });
