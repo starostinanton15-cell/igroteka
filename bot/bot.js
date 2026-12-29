@@ -17,12 +17,12 @@ const menu = () => kb([[cb('Усі ігри', 'cats')], [cb('Підібрати 
 const cats = () => kb([...CATS.map((c, i) => [cb(`${c} (${G.filter(g => g.cat === c).length})`, 'c' + i)]), [cb('До меню', 'menu')]]);
 const list = (L, back) => kb([...L.map(g => [cb(`${g.n}: ${g.tag}`, 'g' + g.id)]), [cb('Назад', back)]]);
 const PICK = { young: ['Молодь і танці', ['gonka', 'balkon', 'klats', 'mem', 'kino', 'navpaky', 'avtomat']], wed: ['Весілля', ['holovnyi', 'vaha', 'servant', 'skrynky', 'yalynka', 'doshka', 'pinbol', 'lift']], corp: ['Корпоратив', ['konvert', 'gonka', 'balkon', 'lift', 'sad', 'kylym', 'ruky', 'efir']], fam: ['Родина, різний вік', ['liudy', 'holod', 'tramvai', 'muzei', 'bliashanky', 'rik']], kid: ['Діти', ['lag', 'mykolai', 'holod', 'mem', 'shchyt']] };
-const HELP = 'Це ігротека для ведучих: 30 ігор для великого екрана, у які гості грають зі своїх телефонів.\n\nОбери гру, відкрий посилання на ноутбуці біля екрана, а гості сканують код.';
+const HELP = 'Це ігротека для ведучих: 33 гри для великого екрана, у які гості грають зі своїх телефонів.\n\nОбери гру, відкрий посилання на ноутбуці біля екрана, а гості сканують код.';
 
 async function card(id, gid) {
   const g = G.find(x => x.id === gid); if (!g) return;
   const cap = `<b>${esc(g.n)}</b>\n${esc(g.d)}\n\n${g.how.map((h, i) => `${i + 1}. ${esc(h)}`).join('\n')}\n\nГравців: ${esc(g.who)}\nЧас: ${esc(g.time)}`;
-  const rows = [[url('Відкрити гру', `play.html?g=${g.id}`)], ...(/без телефонів|візит/.test(g.tag) ? [] : [[url('З тестовими гравцями', `play.html?g=${g.id}&bots=12`)]]), [cb('Інші ігри', 'c' + CATS.indexOf(g.cat)), cb('До меню', 'menu')]];
+  const rows = [[url('Відкрити гру', g.u || `play.html?g=${g.id}`)], ...(g.u || /без телефонів|візит/.test(g.tag) ? [] : [[url('З тестовими гравцями', `play.html?g=${g.id}&bots=12`)]]), [cb('Інші ігри', 'c' + CATS.indexOf(g.cat)), cb('До меню', 'menu')]];
   try { await tg('sendPhoto', { chat_id: id, photo: SITE + `img/c/${g.id}.jpg`, caption: cap, parse_mode: 'HTML', ...kb(rows) }); } catch (e) { await send(id, cap, kb(rows)); }
 }
 // --- події з нагадуваннями: за тиждень, за день і в день події ---
