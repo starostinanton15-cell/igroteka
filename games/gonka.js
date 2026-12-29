@@ -2,7 +2,7 @@
 IG.game({
   id: 'gonka', name: 'Гонка крику', min: 1, startLabel: 'Старт',
   theme: { bg: '#07021a', ink: '#fff', btn: '#ff3bd4', bi: '#fff', acc: '#00e5ff', font: 'Inter', css: `
-.b{border-radius:999px;text-transform:uppercase;background:linear-gradient(180deg,#ff5adc,#c828c8 50%,#6e3cff);box-shadow:inset 0 3px 0 #fff9,inset 0 -6px 14px #28005a73,0 0 30px #ff3bd499;letter-spacing:.02em}.b2{border-radius:999px;background:linear-gradient(#3c186ee6,#14082ce6);box-shadow:inset 0 0 0 2px #8a6bff99}#bar{bottom:150px}[data-phase=lobby] #bar{left:1290px;right:70px;bottom:62px;padding:0}[data-phase=lobby] #bar .b{width:100%;height:150px;font-size:68px}[data-phase=fin] #bar{left:1540px;right:40px;bottom:70px;padding:0}[data-phase=fin] #bar button{width:100%}`,
+.b{border-radius:999px;text-transform:uppercase;background:linear-gradient(180deg,#ff5adc,#c828c8 50%,#6e3cff);box-shadow:inset 0 3px 0 #fff9,inset 0 -6px 14px #28005a73,0 0 30px #ff3bd499;letter-spacing:.02em}.b2{border-radius:999px;background:linear-gradient(#3c186ee6,#14082ce6);box-shadow:inset 0 0 0 2px #8a6bff99}#bar{bottom:150px}[data-phase=lobby] #bar{left:1200px;right:70px;bottom:52px;padding:0}[data-phase=lobby] #bar .b{width:100%;height:140px;font-size:66px}[data-phase=fin] #bar{left:1540px;right:40px;bottom:70px;padding:0}[data-phase=fin] #bar button{width:100%}`,
     pcss: `body{background:linear-gradient(#07021a,#1d0640 55%,#4a0d55)}.tt,h1{text-transform:uppercase;text-shadow:-3px 0 #00e5ff,3px 0 #ff3bd4}input{border-radius:22px;border-color:#00e5ff;background:#120a2e;color:#fff}.mic{border-radius:40px;border-color:#00e5ff;box-shadow:0 0 30px #00e5ff66}.mic i{background:linear-gradient(0deg,#6e3cff,#ff3bd4 60%,#ffd23f)}` },
   join: { mic: true, go: 'Поїхали' },
   settings: [
@@ -43,7 +43,7 @@ IG.game({
       }
     };
     // Лобі: одна сцена. Місто світиться за трасою, QR стоїть білбордом, мокра дорога все це віддзеркалює
-    const RY = 690, QX = 1290, QY = 84, QW = 560, night = (c, qr) => {
+    const RY = 810, QX = 1200, QY = 80, QW = 650, night = (c, qr) => {
       const rnd = D.rnd(11), g = c.createLinearGradient(0, 0, 0, RY); g.addColorStop(0, '#0a0326'); g.addColorStop(.45, '#3a0a5e'); g.addColorStop(.8, '#a3137f'); g.addColorStop(1, '#ff5a9e'); c.fillStyle = g; c.fillRect(0, 0, 1920, RY);
       D.glow(c, 640, RY, 760, '#ff8ac0', .5);
       for (const [lo, hi, top, bot, w0, lit] of [[150, 330, '#5b1277', '#c0258f', 90, 0], [90, 260, '#2b0a4d', '#6b1277', 80, .1], [40, 170, '#12052c', '#220944', 100, .3]]) for (let x = -30; x < 1940;) {
@@ -51,19 +51,19 @@ IG.game({
         if (lit) for (let q = y + 16; q < RY - 14; q += 22) { const on = rnd() < .5; for (let k = x + 12; k < x + w - 16; k += 18) if (on && rnd() < lit * 1.9) { c.globalAlpha = .55 + rnd() * .45; c.fillStyle = rnd() < .6 ? '#ffd98a' : rnd() < .5 ? '#6ff0ff' : '#ff8ae0'; c.fillRect(k, q, 9, 11); } c.globalAlpha = 1; } x += w + 3;
       }
       const m = document.createElement('canvas'); m.width = 480; m.height = 60; m.getContext('2d').drawImage(c.canvas, 0, RY - 480, 1920, 480, 0, 0, 480, 60);
-      c.fillStyle = '#0b0420'; c.fillRect(0, RY, 1920, 1080 - RY); c.save(); c.beginPath(); c.rect(0, RY, 1920, 1080 - RY); c.clip(); c.globalAlpha = .5; c.translate(0, RY + 390); c.scale(1, -1); c.drawImage(m, 0, 0, 1920, 390); c.restore();
+      c.fillStyle = '#0b0420'; c.fillRect(0, RY, 1920, 1080 - RY); c.save(); c.beginPath(); c.rect(0, RY, 1920, 1080 - RY); c.clip(); c.globalAlpha = .5; c.translate(0, RY + 270); c.scale(1, -1); c.drawImage(m, 0, 0, 1920, 270); c.restore();
       const d = c.createLinearGradient(0, RY, 0, 1080); d.addColorStop(0, 'rgba(11,4,32,.25)'); d.addColorStop(.75, 'rgba(11,4,32,.93)'); c.fillStyle = d; c.fillRect(0, RY, 1920, 390);
       neon(c, '#ff3bd4', 24, () => { c.fillStyle = '#ff9be8'; c.fillRect(0, RY - 3, 1920, 6); });
       if (qr) {
         const cy = '#00e5ff'; c.fillStyle = '#0a0320'; for (const x of [QX + 90, QX + QW - 116]) c.fillRect(x, QY + QW, 26, RY - QY - QW + 10); D.glow(c, QX + QW / 2, QY + QW / 2, 620, cy, .32);
         neon(c, cy, 46, () => D.box(c, QX, QY, QW, QW, 30, '#fff', cy, 9));
-        const v = c.createLinearGradient(0, RY, 0, RY + 260); v.addColorStop(0, 'rgba(0,229,255,.34)'); v.addColorStop(1, 'rgba(0,229,255,0)'); c.fillStyle = v; D.poly(c, [QX + 30, RY + 4, QX + QW - 30, RY + 4, QX + QW + 70, RY + 260, QX - 70, RY + 260], v);
+        c.save(); c.beginPath(); c.rect(0, RY, 1920, 270); c.clip(); c.translate(QX + QW / 2, RY); c.scale(1, .5); D.glow(c, 0, 0, 460, cy, .4); c.restore();
       }
     };
     // Машини стають рядами й самі меншають, щоб умістились усі
     const grid = (c, L, W, t) => {
-      const n = L.length, HH = 340; let k = 1.25, cols = 1, rows = 1; for (; k > .1; k *= .96) { cols = Math.max(1, Math.floor(W / (300 * k))); rows = Math.ceil(n / cols); if (rows * (k > .34 ? 128 * k + 34 : 105 * k) <= HH) break; }
-      const cw = W / cols, rh = Math.min(HH / rows, k > .34 ? 170 * k + 34 : 130 * k), y0 = 716 + (HH - rows * rh) / 2;
+      const n = L.length, HH = 236; let k = 1.25, cols = 1, rows = 1; for (; k > .1; k *= .96) { cols = Math.max(1, Math.floor(W / (300 * k))); rows = Math.ceil(n / cols); if (rows * (k > .34 ? 128 * k + 34 : 105 * k) <= HH) break; }
+      cols = Math.ceil(n / rows); const cw = W / cols, rh = Math.min(HH / rows, k > .34 ? 170 * k + 34 : 130 * k), y0 = RY + 18 + (HH - rows * rh) / 2;
       L.forEach((p, i) => { p.inn = Math.min(1, (p.inn || 0) + .025); const e = 1 - Math.pow(1 - p.inn, 3), x = 70 + cw * (i % cols + .5) - (1 - e) * 1500, y = y0 + rh * ((i / cols | 0) + .5) - (k > .34 ? 12 : 0); drawCar(c, p, x, y + Math.sin(t * 22 + i) * k * 1.2, k, 0); if (k > .34) D.text(c, p.name, x, y + 58 * k + 18, Math.min(34, 20 + 14 * k), '#fff', 'Inter', { w: 800, max: cw - 14 }); });
     };
     const DEF = { left: 'ГУЧНІШЕ', mid: '24/7', right: 'КРИК' }, tube = (c, t, x, y, s, col, max) => neon(c, col, 20, () => D.text(c, t, x, y, s, 'rgba(0,0,0,0)', 'Inter', { s: col, lw: 3, max }));
@@ -106,17 +106,13 @@ IG.game({
         const ph = H.phase; if (seen !== ph) { seen = ph; H.redraw(); } // у кожного екрана своє тло
         if (ph === 'lobby') {
           const L = H.list(), n = L.length; H.qr(c, QX + 26, QY + 26, QW - 52, '#0b0420', '#fff'); wet(c, t);
-          glitch(c, 'ГОНКА', 70, 215, 262, { a: 'left', max: 1130 }); glitch(c, 'КРИКУ', 70, 445, 262, { a: 'left', max: 1130 });
-          if (!n) { c.setLineDash([26, 18]); c.lineDashOffset = -t * 40; D.at(c, 330, 868, 0, 1.75, () => { D.path(c, 'M-118 20L-112 -6L-70 -14L-30 -44L46 -46L86 -18L128 -10L134 12L118 26L-104 28Z', 'rgba(255,255,255,.06)', '#fff', 3); for (const x of [-66, 76]) { c.beginPath(); c.ellipse(x, 28, 26, 10, 0, 0, 7); c.fillStyle = '#0b0420'; c.fill(); c.stroke(); } }); c.setLineDash([]); D.text(c, 'Скануй і став', 620, 840, 62, '#fff', 'Inter', { a: 'left' }); D.text(c, 'свою машину сюди', 620, 912, 62, '#fff', 'Inter', { a: 'left' }); }
-          else grid(c, L, 1150, t);
+          glitch(c, 'ГОНКА', 70, 262, 278, { a: 'left', max: 1070 }); glitch(c, 'КРИКУ', 70, 508, 278, { a: 'left', max: 1070 });
+          if (n) grid(c, L, 1070, t);
         } else if (ph === 'count') {
-          wet(c, t); grid(c, R, 1780, t); glitch(c, cd || '', 960, 330, 600 - (H.clock % 1) * 60);
+          wet(c, t); grid(c, R, 1780, t); glitch(c, cd || '', 960, 380, 640 - (H.clock % 1) * 60);
         } else if (ph === 'fin') {
-          wet(c, t); glitch(c, 'ФІНІШ!', 960, 100, 130); const top = R.reduce((a, b) => (b.pk > (a ? a.pk : -1) ? b : a), null);
-          if (top) { pill(c, 610, 192, 700, 70); D.text(c, 'Найгучніший голос: ' + top.name, 960, 229, 32, '#fff', 'Inter', { max: 640 }); }
+          wet(c, t); glitch(c, 'ФІНІШ!', 960, 170, 230);
           [[1, 580, 240], [2, 1340, 170], [0, 960, 330]].forEach(([i, x, h]) => { const p = order[i]; if (!p) return; const a = Math.max(0, Math.min(1, H.since() * 1.6 - (2 - i) * .5)), e = 1 - Math.pow(1 - a, 3), y = 1080 - (h + 80) * e; if (!a) return; c.save(); c.shadowColor = p.color; c.shadowBlur = 40; D.box(c, x - 160, y, 320, 500, 30, '#14082c'); c.restore(); glass(c, x - 160, y, 320, 500, 30); c.fillStyle = p.color; c.fillRect(x - 134, y - 1, 268, 4); neon(c, p.color, 20, () => D.text(c, i + 1, x, y + 76, i ? 92 : 118, p.color)); D.text(c, p.name, x, y + 158, 42, '#fff', 'Inter', { max: 280 }); drawCar(c, p, x, y - 48, 1.2, R.indexOf(p) + 1); });
-          const rest = order.slice(3, 9); if (rest.length) { const more = order.length - 9; glass(c, 50, 320, 330, 40 + rest.length * 52 + (more > 0 ? 40 : 0), 28); }
-          rest.forEach((p, i) => { D.dot(c, 92, 364 + i * 52, 19, p.color); D.text(c, i + 4, 92, 365 + i * 52, 20, '#07021a'); D.text(c, p.name, 124, 365 + i * 52, 27, '#fff', 'Inter', { a: 'left', w: 800, max: 236 }); }); if (order.length > 9) D.text(c, 'і ще ' + (order.length - 9), 76, 368 + rest.length * 52, 24, '#d7cdf0', 'Inter', { a: 'left', w: 700 });
         } else {
           const n = R.length || 1, bh = laneH(), k = Math.max(.085, carK(bh)), hw = 130 * k, s = Math.min(36, bh * .44);
           if (bh >= 12) { c.strokeStyle = 'rgba(0,229,255,.28)'; c.lineWidth = 2; c.setLineDash([38, 32]); c.lineDashOffset = run % 70; c.beginPath(); for (let i = 1; i < n; i++) { c.moveTo(60, T0 + bh * i); c.lineTo(1920, T0 + bh * i); } c.stroke(); c.setLineDash([]); }
