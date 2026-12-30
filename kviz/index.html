@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160d2e">
+<title>Квіз</title>
+<link rel="stylesheet" href="../lib/fonts.css">
+<link rel="stylesheet" href="style.css?v=1795449893">
+<style>
+  body { font-size: 17px; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+  .top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--muted); font-weight: 600; min-height: 28px; gap: 10px; }
+  .top .me { font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .top .pts { color: var(--gold); font-weight: 800; white-space: nowrap; }
+  .scr { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; gap: 14px; min-height: 0; }
+  h1 { font-size: 30px; line-height: 1.1; margin: 0; font-weight: 900; }
+  .sub { color: var(--muted); font-size: 17px; }
+  .big { font-size: 64px; line-height: 1; }
+  input { font: inherit; font-size: 22px; font-weight: 700; text-align: center; padding: 16px; border-radius: 18px; border: 2px solid var(--line); background: rgba(255,255,255,.95); color: #1a1033; width: 100%; outline: none; }
+  input:focus { border-color: var(--gold); }
+  .btn { font-size: 20px; padding: 16px; width: 100%; }
+  .grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 0; }
+  .grid.n2 { grid-template-columns: 1fr; }
+  .opt { border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px; font-size: 18px; font-weight: 800; line-height: 1.15; box-shadow: 0 6px 0 rgba(0,0,0,.25); transition: transform .08s; overflow-wrap: anywhere; }
+  .opt:active { transform: translateY(4px) scale(.98); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .opt .letter { font-size: 22px; }
+  .qtext { font-size: 18px; font-weight: 700; text-align: center; margin: 4px 0 12px; line-height: 1.2; }
+  .tbar { height: 8px; border-radius: 9px; background: var(--card); overflow: hidden; margin-bottom: 12px; }
+  .tbar i { display: block; height: 100%; background: var(--gold); width: 100%; }
+  .result { border-radius: 28px; padding: 30px 18px; }
+  .result.ok { background: linear-gradient(160deg, #2ad4a0, #129a73); }
+  .result.bad { background: linear-gradient(160deg, #ff6b81, #c9304a); }
+  .result.none { background: var(--card); border: 1px solid var(--line); }
+  .result h2 { font-size: 34px; margin: 6px 0; font-weight: 900; }
+  .result .gain { font-size: 26px; font-weight: 900; background: rgba(0,0,0,.18); display: inline-block; padding: 6px 18px; border-radius: 999px; margin-top: 8px; }
+  .place { font-size: 20px; font-weight: 700; }
+  .place b { color: var(--gold); font-size: 30px; }
+  .dots i { display: inline-block; width: 10px; height: 10px; margin: 0 4px; border-radius: 50%; background: var(--gold); animation: bounce 1s infinite; }
+  .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes bounce { 50% { transform: translateY(-10px); opacity: .5; } }
+  .medal { font-size: 110px; line-height: 1; }
+  .warn { color: var(--gold); font-size: 15px; }
+</style>
+<script>/* Стиль одразу, до першого кадру */
+window.VQ_V = '1795449893';
+(function () { var t = 'glass';
+  if (!/^[a-z]+$/.test(t)) t = 'glass'; window.VQ_PAL0 = localStorage.getItem('vq_pal') || 'pink';
+  document.write('<link rel="stylesheet" id="tc" href="theme-' + t + '.css?v=' + window.VQ_V + '">'); })();
+</script>
+<link rel="stylesheet" href="pal-blue.css?v=1795449893">
+<style>
+  /* Телефон: легше для слабких GPU (без розмиття під кнопками й вічних анімацій на кожній) */
+  #scr .opt { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; animation: none; will-change: transform; }
+  #scr .opt::after, #scr .result::after { animation: none !important; }
+  #scr .result { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* Іконки замість емодзі: скляна куля з градієнтною лінією */
+  .ico { width: 104px; height: 104px; margin: 0 auto 4px; border-radius: 50%; display: grid; place-items: center; position: relative;
+    background: radial-gradient(circle at 32% 24%, #fff 0 14%, rgba(255,255,255,.75) 38%, rgba(255,255,255,.35) 72%, rgba(255,255,255,.2));
+    border: 1px solid rgba(255,255,255,.9); box-shadow: var(--gl-sh, 0 14px 30px rgba(0,0,0,.2)); animation: icoFloat 4.5s ease-in-out infinite; }
+  .ico svg { width: 52px; height: 52px; fill: none; stroke: url(#ig); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 4px rgba(80,60,180,.18)); }
+  .ico.sm { width: 84px; height: 84px; } .ico.sm svg { width: 42px; height: 42px; }
+  .result .ico { background: radial-gradient(circle at 32% 24%, #fff 0 14%, rgba(255,255,255,.92) 45%, rgba(255,255,255,.7)); }
+  .result.ok .ico svg { stroke: #13a477; } .result.bad .ico svg { stroke: #e2405f; }
+  .ico.medal { width: 150px; height: 150px; font: 900 76px/1 var(--fd, sans-serif); color: #fff; text-shadow: 0 3px 10px rgba(120,60,0,.35); }
+  .ico.m1 { background: radial-gradient(circle at 32% 24%, #fffbe8 0 10%, #ffd76a 40%, #f2a93b 85%); }
+  .ico.m2 { background: radial-gradient(circle at 32% 24%, #ffffff 0 10%, #e3e6f0 40%, #aab1c6 85%); text-shadow: 0 3px 10px rgba(40,50,90,.35); }
+  .ico.m3 { background: radial-gradient(circle at 32% 24%, #fff1e6 0 10%, #f6b98d 40%, #d0804d 85%); }
+  @keyframes icoFloat { 50% { translate: 0 -6px; } }
+  .avpick { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .avpick .av { width: 170px; height: 170px; border-width: 3px; }
+  .avpick .av.swap { animation: avIn .45s cubic-bezier(.3,1.6,.5,1), avBob 2.6s ease-in-out .45s infinite; }
+  @keyframes avIn { from { transform: scale(.6) rotate(-8deg); opacity: 0; } }
+  .avarr { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 28px; line-height: 1; font-weight: 700; }
+  .avhint { color: var(--muted); font-size: 13px; margin: 2px 0 6px; }
+</style>
+</head>
+<body>
+<script>document.body.dataset.pal = /^(blue|coral|lemon|mint)$/.test(window.VQ_PAL0) ? window.VQ_PAL0 : 'pink';</script>
+<div class="bg"><i></i><i></i><i></i><div class="bgmarq"><div><span>Квіз&nbsp;✶&nbsp;Хто&nbsp;знає&nbsp;краще&nbsp;✶&nbsp;Квіз&nbsp;✶&nbsp;Хто&nbsp;знає&nbsp;краще&nbsp;✶&nbsp;</span><span>Квіз&nbsp;✶&nbsp;Хто&nbsp;знає&nbsp;краще&nbsp;✶&nbsp;Квіз&nbsp;✶&nbsp;Хто&nbsp;знає&nbsp;краще&nbsp;✶&nbsp;</span></div></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a0,#ff6b8a)"/><stop offset=".55" style="stop-color:var(--gold,#8b6bff)"/><stop offset="1" style="stop-color:var(--a3,#22c9aa)"/></linearGradient></defs></svg>
+<div id="app">
+  <div class="top"><span class="me" id="me"><span class="dot connecting"></span></span><span class="pts" id="pts"></span></div>
+  <div class="scr" id="scr"></div>
+</div>
+<script>window.VQ_V = '1795449893'</script>
+<script src="lib/mqtt.min.js?v=1795449893"></script>
+<script src="common.js?v=1795449893"></script>
+<script src="lib/gsap.min.js?v=1795449893"></script>
+<script src="liquid.js?v=1795449893"></script>
+<script src="substance.js?v=1795449893"></script>
+<script src="stagefx.js?v=1795449893"></script>
+<script src="doodle.js?v=1795449893"></script>
+<script src="nerdfx.js?v=1795449893"></script>
+<script src="fx.js?v=1795449893"></script>
+<script>
+/* Якщо браузер підсунув старі файли з кешу: одне перезавантаження зі свіжими */
+if (!window.VQ || !VQ.applyTheme || !VQ.kin) {
+  try { if (!sessionStorage.getItem('vq_rl')) { sessionStorage.setItem('vq_rl', '1'); location.replace(location.pathname + location.search + (location.search ? '&' : '?') + '_=' + Date.now()); } } catch (e) {}
+} else { try { sessionStorage.removeItem('vq_rl'); } catch (e) {} }
+window.addEventListener('error', e => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;background:#fff;color:#b00;font:12px monospace;padding:6px 10px;border-radius:8px;max-width:90vw'; d.textContent = 'Помилка: ' + e.message; document.body && document.body.appendChild(d); });
+</script>
+<script>
+const { Sfx, esc, params } = VQ;
+const LETTERS = ['A', 'Б', 'В', 'Г'];
+const scr = document.getElementById('scr');
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const room = (params.get('r') || '').toUpperCase().replace(/[^A-Z]/g, '');
+VQ.applyTheme(params.get('theme') || ls.get('vq_theme') || 'glass');
+document.body.dataset.pal = ls.get('vq_pal') || 'pink';
+let myId = ls.get('vq_id'); if (!myId) { myId = VQ.rid(14); ls.set('vq_id', myId); }
+let myName = ls.get('vq_name') || '';
+const JK = 'vq_joined_' + room;
+let joined = ls.get(JK) === '1', confirmed = false;
+let S = null, shownKey = '', deadline = 0, myAns = {}, resendT = null, net = null, status = 'connecting', tbar = null;
+
+const ICONS = {
+  check: '<path d="M5 12.5l4.6 4.6L19.2 7.4"/>',
+  cross: '<path d="M7 7l10 10M17 7L7 17"/>',
+  clock: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.8v4.6l3 1.9"/>',
+  bolt: '<path d="M13.2 3L5.5 13.4h5.9L10.6 21l7.9-10.6h-6z"/>',
+  wait: '<path d="M7 3.8h10M7 20.2h10M8 4c0 4.5 8 5 8 8s-8 3.5-8 8M16 4c0 4.5-8 5-8 8s8 3.5 8 8"/>',
+  bars: '<path d="M6 19.5V12M12 19.5V5M18 19.5V9"/>',
+  star: '<path d="M12 3.6l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 17l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  user: '<circle cx="12" cy="8.2" r="3.7"/><path d="M5 20c1.2-3.7 4-5.5 7-5.5s5.8 1.8 7 5.5"/>',
+  alert: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.6v5.2M12 16.3v.2"/>',
+  heart: '<path d="M12 19.8s-7.2-4.4-7.2-10a4.1 4.1 0 0 1 7.2-2.7 4.1 4.1 0 0 1 7.2 2.7c0 5.6-7.2 10-7.2 10z"/>',
+  hash: '<path d="M9.5 4L7.5 20M16.5 4l-2 16M4.5 9h15.5M4 15h15.5"/>'
+};
+const ico = (k, cls = '') => `<div class="ico ${cls}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg></div>`;
+function icoIn() { const e = scr.querySelector('.ico'); if (e && window.gsap) gsap.from(e, { scale: .3, rotation: -25, opacity: 0, duration: .9, ease: 'elastic.out(1,.55)' }); }
+new MutationObserver(icoIn).observe(document.getElementById('scr'), { childList: true });
+function vib(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+function setTop() {
+  document.getElementById('me').innerHTML = `<span class="dot ${status}"></span>` + (joined && myName ? esc((S && S.pl && S.pl[myId]) || myName) : (status === 'online' ? 'На зв\'язку' : 'Підключення…'));
+  const r = S && S.res && S.res[myId];
+  document.getElementById('pts').textContent = r ? r[2] + ' балів' : '';
+}
+
+/* ---------- Без коду кімнати ---------- */
+if (!room) {
+  scr.innerHTML = `${ico('hash')}<h1>Введи код гри</h1><div class="sub">Він на великому екрані під QR-кодом</div>
+    <input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="КОД"><button class="btn" id="go">Далі</button>`;
+  const go = () => { const c = document.getElementById('code').value.trim().toUpperCase().replace(/[^A-Z]/g, ''); if (c.length >= 4) location.search = '?r=' + c; };
+  document.getElementById('go').onclick = go;
+  document.getElementById('code').onkeydown = e => { if (e.key === 'Enter') go(); };
+  document.getElementById('me').textContent = '';
+} else {
+  scr.innerHTML = `<div class="dots"><i></i><i></i><i></i></div><div class="sub">Підключаємось до гри…</div>`;
+  net = VQ.connect({
+    idx: +(params.get('b') || 0), subs: [VQ.topic(room) + '/s'],
+    onStatus: s => { status = s; setTop(); },
+    onConnect: () => { if (joined && myName) sendJoin(); },
+    onMessage: (t, m) => onState(m)
+  });
+  setTimeout(() => { if (!S) scr.innerHTML = `${ico('alert')}<h1>Гру не знайдено</h1><div class="sub">Перевір інтернет або відскануй QR-код ще раз</div><button class="btn ghost" onclick="location.reload()">Спробувати ще</button>`; }, 15000);
+}
+/* Мій персонаж: випадковий при першому вході, гортається стрілками на екрані «Ти в грі!» */
+let myAv = +ls.get('vq_av') || (1 + Math.floor(Math.random() * VQ.AV_N)); if (myAv > VQ.AV_N) myAv = 1; ls.set('vq_av', myAv);
+function sendJoin() { net && net.pub(VQ.topic(room) + '/p', { t: 'join', id: myId, name: myName, av: myAv }); }
+/* Серцебиття для ведучого: поки сторінка відкрита, кожні 8 с «я тут» (з ім'ям, щоб повернутись після паузи) */
+setInterval(() => { if (joined && myName && !document.hidden) net && net.pub(VQ.topic(room) + '/p', { t: 'hb', id: myId, name: myName, av: myAv }); }, 8000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && joined && myName) { confirmed = false; sendJoin(); } });
+function sendAns(i, a) { net && net.pub(VQ.topic(room) + '/p', { t: 'ans', id: myId, q: i, a }); }
+
+function onState(m) {
+  if (!m) { if (S) { S = null; scr.innerHTML = `${ico('heart')}<h1>Гру завершено</h1><div class="sub">Дякуємо за участь!</div>`; } return; }
+  const first = !S; S = m;
+  if (S.th && S.th !== document.body.dataset.theme) { VQ.applyTheme(S.th); ls.set('vq_theme', S.th); }
+  if ((S.sb || '') !== (document.body.dataset.sub || '')) { if (S.sb) document.body.dataset.sub = S.sb; else delete document.body.dataset.sub; }
+  if ((S.pa || 'pink') !== document.body.dataset.pal) { document.body.dataset.pal = S.pa || 'pink'; ls.set('vq_pal', document.body.dataset.pal); }
+  if (joined && S.pl[myId]) confirmed = true;
+  if (joined && confirmed && !S.pl[myId]) { joined = false; confirmed = false; ls.del(JK); }
+  if (joined && !S.pl[myId] && first) sendJoin();
+  if (S.ph === 'question' && typeof S.left === 'number') {
+    const d = performance.now() + S.left;
+    if (shownKey !== 'question' + S.i || d < deadline) deadline = d;
+  }
+  setTop(); show();
+}
+
+function show() {
+  if (!joined) return shownKey === 'join' ? null : renderJoin();
+  if (!S.pl[myId]) { if (shownKey !== 'wait-join') { shownKey = 'wait-join'; scr.innerHTML = `<div class="dots"><i></i><i></i><i></i></div><div class="sub">Заходимо в гру…</div>`; } return; }
+  const key = S.ph + (S.i ?? '') + (S.ph === 'question' ? (myAns[S.i] != null ? 'a' : '') : '');
+  if (S.ph === 'question' && myAns[S.i] != null) {
+    if (S.ans && S.ans.includes(myId)) clearInterval(resendT);
+  }
+  if (key === shownKey) { const c = document.getElementById('cnt'); if (c) c.textContent = Object.keys(S.pl).length; return; }
+  shownKey = key; clearInterval(tbar);
+  const ph = S.ph, n = Object.keys(S.pl).length;
+  if (ph === 'lobby') {
+    scr.innerHTML = `${ico('check')}<h1>${VQ.kin('Ти в грі!')}</h1><div class="sub">Дивись на великий екран.<br>Квіз скоро почнеться.</div><div class="place">У грі: <b id="cnt">${n}</b></div>
+      <button class="btn ghost" id="rename" style="margin-top:20px">Змінити ім'я</button>`;
+    document.getElementById('rename').onclick = () => { joined = false; ls.del(JK); renderJoin(); };
+    return;
+  }
+  if (ph === 'intro') {
+    scr.innerHTML = `<div class="sub">Питання ${S.i + 1} з ${S.n}</div>${ico('bolt')}<h1>${VQ.kin('Готуйся!')}</h1>`;
+    vib(60); return;
+  }
+  if (ph === 'question') {
+    const q = S.q;
+    if (myAns[S.i] != null) {
+      scr.innerHTML = `${ico('wait')}<h1>Відповідь прийнята</h1><div class="sub">Чекаємо на інших…</div>`;
+      return;
+    }
+    scr.style.justifyContent = 'stretch';
+    scr.innerHTML = `<div class="tbar"><i id="tb"></i></div><div class="qtext">${esc(q.text)}</div>
+      <div class="grid ${q.a.length === 2 ? 'n2' : ''}">${q.a.map((a, i) => `<button class="opt ans${i} pop" style="animation-delay:${i * 60}ms" data-i="${i}"><span class="letter">${LETTERS[i]}</span><span>${esc(a)}</span></button>`).join('')}</div>`;
+    const tb = document.getElementById('tb'), total = q.time * 1000;
+    const upd = () => { const left = Math.max(0, deadline - performance.now()); tb.style.width = (left / total * 100) + '%'; };
+    upd(); tbar = setInterval(upd, 100); window.FX && FX.phone('question', scr);
+    scr.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const i = S.i, a = +b.dataset.i; if (myAns[i] != null) return;
+      myAns[i] = a; vib(30); Sfx.init(); Sfx.pop();
+      sendAns(i, a); clearInterval(resendT);
+      resendT = setInterval(() => { if (S.ph === 'question' && S.i === i && !(S.ans || []).includes(myId)) sendAns(i, a); else clearInterval(resendT); }, 1500);
+      scr.style.justifyContent = ''; show();
+    });
+    return;
+  }
+  scr.style.justifyContent = '';
+  const r = S.res && S.res[myId];
+  if (ph === 'reveal') {
+    if (!r) { scr.innerHTML = `<h1>Чекаємо…</h1>`; return; }
+    const [ok, gain, , rank] = r, cor = S.q.a[S.cor];
+    if (ok === 1) { Sfx.init(); Sfx.correct(); vib([40, 60, 40]); }
+    else if (ok === 0) { Sfx.init(); Sfx.wrong(); vib(300); }
+    scr.innerHTML = `<div class="result ${ok === 1 ? 'ok' : ok === 0 ? 'bad' : 'none'} pop ${ok === 0 ? 'shake' : ''}">
+      ${ico(ok === 1 ? 'check' : ok === 0 ? 'cross' : 'clock', 'sm')}
+      <h2>${VQ.kin(ok === 1 ? 'Правильно!' : ok === 0 ? 'Мимо' : 'Не встиг')}</h2>
+      ${ok === 1 ? `<div class="gain">+${gain}</div>` : `<div class="sub" style="color:#fff">Правильна відповідь:<br><b>${esc(cor)}</b></div>`}
+    </div><div class="place rise">Ти на <b>${rank}</b> місці</div>`;
+    window.FX && FX.phone('reveal', scr, ok);
+    return;
+  }
+  if (ph === 'board') {
+    scr.innerHTML = `${ico('bars')}<div class="place">Ти на <b>${r ? r[3] : '—'}</b> місці</div><div class="sub">${r ? r[2] : 0} балів</div><div class="sub">Наступне питання вже скоро</div>`;
+    return;
+  }
+  if (ph === 'final') {
+    const rank = r ? r[3] : null, medal = rank >= 1 && rank <= 3;
+    scr.innerHTML = `<div class="dots"><i></i><i></i><i></i></div><h1>Хто ж переможе?</h1><div class="sub">Дивись на екран!</div>`;
+    setTimeout(() => {
+      if (S.ph !== 'final') return;
+      scr.innerHTML = medal
+        ? `<div class="ico medal m${rank}">${rank}</div><h1 class="rise">${rank} місце!</h1><div class="sub">${r[2]} балів. Ти супер!</div>`
+        : `${ico('star')}<h1 class="rise">Твоє місце: ${rank ?? '—'}</h1><div class="sub">${r ? r[2] : 0} балів. Дякуємо за гру!</div>`;
+      if (medal) { VQ.confetti(6000, 160); vib([80, 80, 200]); }
+    }, 9400);
+  }
+}
+
+function renderJoin() {
+  shownKey = 'join';
+  scr.innerHTML = `${ico('user')}<h1>${VQ.kin((S && S.title) || 'Квіз')}</h1><div class="sub">Як тебе звати?</div>
+    <input id="nm" maxlength="20" autocomplete="off" placeholder="Твоє ім'я" value="${esc(myName)}">
+    <button class="btn" id="go">Увійти в гру</button><div class="warn" id="w"></div>`;
+  const nm = document.getElementById('nm');
+  const go = () => {
+    const v = nm.value.replace(/\s+/g, ' ').trim();
+    if (!v) { nm.classList.remove('shake'); void nm.offsetWidth; nm.classList.add('shake'); return; }
+    Sfx.init();
+    myName = v.slice(0, 20); ls.set('vq_name', myName); joined = true; confirmed = false; ls.set(JK, '1');
+    sendJoin(); shownKey = ''; setTop();
+    if (S) show();
+  };
+  document.getElementById('go').onclick = go;
+  nm.onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+</script>
+</body>
+</html>
