@@ -3,8 +3,8 @@
 (() => {
   const Q = [{"n": "Йоулупуккі", "o": ["Фінляндія", "Японія", "Угорщина"], "a": 0, "f": "<b>Фінляндія.</b> Дослівно «різдвяний козел»: колись подарунки носив чоловік у козлячій шкурі.", "i": "🐐", "au": "01"}, {"n": "Баббо Натале", "o": ["Бразилія", "Італія", "Португалія"], "a": 1, "f": "<b>Італія.</b> А 6 січня ще прилітає Бефана, відьма на мітлі: слухняним цукерки, решті вугілля.", "i": "🧹", "au": "02"}, {"n": "Пер Ноель", "o": ["Бельгія", "Канада", "Франція"], "a": 2, "f": "<b>Франція.</b> Поруч ходить Пер Фуетар з батогом, для неслухняних. Бельгію й Канаду теж зараховуємо.", "i": "🥖", "au": "03"}, {"n": "Сінтерклаас", "o": ["Нідерланди", "Данія", "Німеччина"], "a": 0, "f": "<b>Нідерланди.</b> Приїжджає не на санях, а на пароплаві з Іспанії.", "i": "🚢", "au": "04"}, {"n": "Юльтомтен", "o": ["Норвегія", "Швеція", "Естонія"], "a": 1, "f": "<b>Швеція.</b> Це не дід, а гном, що живе в коморі. Йому лишають кашу, інакше шкодить.", "i": "🥣", "au": "05"}, {"n": "Аяз Ата", "o": ["Туреччина", "Казахстан", "Азербайджан"], "a": 1, "f": "<b>Казахстан.</b> «Аяз» це мороз, «ата» це дід. Найчесніший переклад у грі.", "i": "🥶", "au": "06"}, {"n": "Товліс Бабуа", "o": ["Грузія", "Вірменія", "Молдова"], "a": 0, "f": "<b>Грузія.</b> «Сніговий дідусь» у чохі, з бородою до пояса. Тост на 40 хвилин включено.", "i": "🍷", "au": "07"}, {"n": "Тіо де Надаль", "o": ["Португалія", "Каталонія", "Мексика"], "a": 1, "f": "<b>Каталонія.</b> Не дід, а поліно з обличчям. На Різдво його б'ють палицею, щоб «видало» подарунки.", "i": "🪵", "au": "08"}, {"n": "Агіос Василіс", "o": ["Кіпр", "Болгарія", "Греція"], "a": 2, "f": "<b>Греція.</b> Святий Василь приходить саме 1 січня. Кіпр теж зараховуємо.", "i": "🏛️", "au": "09"}, {"n": "Віехіто Паскверо", "o": ["Аргентина", "Іспанія", "Чилі"], "a": 2, "f": "<b>Чилі.</b> Дослівно «Пасхальний дідусь», хоча приходить на Різдво.", "i": "🐣", "au": "10"}, {"n": "Шендань Лаожень", "o": ["Корея", "Китай", "В'єтнам"], "a": 1, "f": "<b>Китай.</b> «Різдвяний старий». А свій Новий рік китайці зустрічають аж у лютому.", "i": "🏮", "au": "11"}, {"n": "Йоласвейнар", "o": ["Ісландія", "Фарерські острови", "Шотландія"], "a": 0, "f": "<b>Ісландія.</b> Їх тринадцять, і всі хулігани. А ще є Йольський кіт, що з'їдає всіх без нового одягу.", "i": "🐈‍⬛", "au": "12"}, {"n": "Корбобо", "o": ["Узбекистан", "Туркменістан", "Таджикистан"], "a": 0, "f": "<b>Узбекистан.</b> «Сніговий дід» у смугастому халаті, з онучкою Коркиз.", "i": "🧣", "au": "13"}];
   const $ = s => document.querySelector(s), N = Q.length, STEPS = [{ s: 'title', d: 0, in: 2.6 }, { s: 'rules', d: 1, in: 3.4 }];
-  Q.forEach((_, i) => STEPS.push({ s: 'round', i, d: i + 2, in: 3.9 }, { s: 'round', i, d: i + 2, in: 2.4, rev: true })); STEPS.push({ s: 'final', d: N + 2, in: 6.2 });
-  const box = $('#c'), pic = box.querySelector('img'), V = [...box.querySelectorAll('video')], snow = box.querySelector('canvas'), FADE = .6;
+  Q.forEach((_, i) => STEPS.push({ s: 'round', i, d: i + 2, in: 3.9 }, { s: 'round', i, d: i + 2, in: 2.4, rev: true })); STEPS.push({ s: 'final', d: N + 2, in: 8 });
+  const box = $('#c'), pic = box.querySelector('img'), V = [...box.querySelectorAll('video')], snow = box.querySelector('canvas');
   let cur = -1, on = 0, T = [];
 
   // --- масштаб ---
@@ -17,7 +17,7 @@
   let seq = 0;
   function cover(k, at, fade) {
     if (at && !ahead.get(k)) { warm(k); const w = ++seq; setTimeout(() => { if (w === seq && cur === k) cover(k, at, fade); }, 120); return; } // перемотка надійна лише в уже завантаженому файлі
-    const my = ++seq, v = V[on ^= 1], old = V[on ^ 1], u = ahead.get(k) || src(k);
+    spare = null; const my = ++seq, v = V[on ^= 1], old = V[on ^ 1], u = ahead.get(k) || src(k);
     v.style.transition = 'none'; v.style.opacity = 0; v.style.zIndex = 2; old.style.zIndex = 1; if (v.dataset.u !== u) { v.src = u; v.dataset.u = u; }
     const show = () => { if (my !== seq) return; v.play().catch(() => {}); v.style.transition = `opacity ${fade}s linear`; v.style.opacity = 1; setTimeout(() => { if (my === seq) { old.pause(); old.style.opacity = 0; } }, fade * 1000 + 60); };
     v.dataset.k = k;
@@ -25,7 +25,13 @@
     const go = () => { v.onseeked = null; if (Math.abs(v.currentTime - at) > .05) { v.onseeked = () => { v.onseeked = null; show(); }; v.currentTime = at; } else show(); };
     if (v.readyState >= 2) go(); else v.onloadeddata = () => { v.onloadeddata = null; go(); };
   }
-  setInterval(() => { const v = V[on]; if (cur >= 0 && ahead.get(cur) && v.duration && +v.dataset.k === cur && !v.seeking && v.currentTime > v.duration - FADE - .12) cover(cur, STEPS[cur].in, FADE); }, 60);
+  // Спокійна частина записана по колу: другий шар заздалегідь стає на її початок і підхоплює без стику
+  let spare = null;
+  setInterval(() => {
+    const v = V[on], n = V[on ^ 1], k = cur, u = ahead.get(k); if (k < 0 || !u || !v.duration || +v.dataset.k !== k || v.seeking || getComputedStyle(v).opacity < 1) return;
+    if (v.duration - v.currentTime < 1.6 && spare !== v) { spare = v; n.style.transition = 'none'; n.style.opacity = 0; n.pause(); n.dataset.k = k; const at = () => { n.currentTime = STEPS[k].in + .001; }; if (n.dataset.u !== u) { n.dataset.u = u; n.src = u; } if (n.readyState >= 1) at(); else n.onloadeddata = () => { n.onloadeddata = null; at(); }; }
+    if (v.ended && spare === v && n.readyState >= 2 && !n.seeking) { spare = null; on ^= 1; n.style.zIndex = 2; v.style.zIndex = 1; n.play().catch(() => {}); n.style.opacity = 1; }
+  }, 16);
 
   // --- звук ---
   const S = { buf: {}, muted: false }; let voice = null, talk = false;
